@@ -29,6 +29,8 @@ nsis:
 linux:
   icon: public/icons/icon-512.png
   executableName: ovro
+  maintainer: Ovro contributors <noreply@example.org>
+  syncDesktopName: true
   category: Utility
   target:
     - target: AppImage

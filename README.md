@@ -56,14 +56,14 @@ npm run dist:linux
 
 Outputs:
 
-- `release/Ovro-1.1.0-Linux-x64.AppImage`
-- `release/Ovro-1.1.0-Linux-x64.deb`
+- `release/Ovro-1.1.0-Linux-x86_64.AppImage`
+- `release/Ovro-1.1.0-Linux-amd64.deb`
 
 The `.deb` installs a desktop-menu entry. The AppImage can be run directly after marking it executable:
 
 ```bash
-chmod +x release/Ovro-1.1.0-Linux-x64.AppImage
-./release/Ovro-1.1.0-Linux-x64.AppImage
+chmod +x release/Ovro-1.1.0-Linux-x86_64.AppImage
+./release/Ovro-1.1.0-Linux-x86_64.AppImage
 ```
 
 ### Automated Windows + Linux builds
