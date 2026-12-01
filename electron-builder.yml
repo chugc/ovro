@@ -1,0 +1,45 @@
+appId: com.ovro.keyboard
+productName: Ovro
+copyright: Copyright © 2026 Ovro contributors
+directories:
+  output: release
+files:
+  - dist/**/*
+  - electron/**/*
+  - package.json
+extraMetadata:
+  main: electron/main.cjs
+asar: true
+npmRebuild: false
+compression: normal
+win:
+  icon: public/icons/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+  artifactName: Ovro-Setup-${version}-Windows-${arch}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Ovro
+  runAfterFinish: true
+linux:
+  icon: public/icons/icon-512.png
+  executableName: ovro
+  category: Utility
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
+  artifactName: Ovro-${version}-Linux-${arch}.${ext}
+  desktop:
+    Name: Ovro
+    GenericName: Bangla Phonetic Keyboard
+    Comment: Type Bangla easily with Avro-compatible phonetics and a large offline dictionary
+    Keywords: Bangla;Bengali;Keyboard;Phonetic;Avro;
+    StartupWMClass: Ovro
+publish: null
