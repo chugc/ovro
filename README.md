@@ -68,7 +68,9 @@ chmod +x release/Ovro-1.1.0-Linux-x86_64.AppImage
 
 ### Automated Windows + Linux builds
 
-`.github/workflows/desktop-build.yml` runs tests and builds both desktop targets on native Windows and Ubuntu runners. Run it manually with **Actions → Build Windows and Linux apps → Run workflow**, or push a `v*` tag. Installers are uploaded as the `ovro-windows` and `ovro-linux` workflow artifacts.
+`.github/workflows/desktop-build.yml` runs tests, builds both desktop targets on native Windows and Ubuntu runners, and launches each packaged app for an offline dictionary smoke test. Run it manually with **Actions → Build Windows and Linux apps → Run workflow**, or push a `v*` tag. Installers are uploaded as the `ovro-windows` and `ovro-linux` workflow artifacts. Open the completed workflow run to download them (GitHub sign-in is required for artifact downloads).
+
+For a local smoke test after packaging, run `npm run test:desktop -- release/win-unpacked/Ovro.exe` on Windows or `xvfb-run -a npm run test:desktop -- release/linux-unpacked/ovro` on a Linux build host.
 
 ## Web app
 
