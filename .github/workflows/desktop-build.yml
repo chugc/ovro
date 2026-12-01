@@ -25,15 +25,24 @@ jobs:
             artifact: ovro-linux
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - run: ${{ matrix.command }}
+      - name: Package desktop app
+        shell: bash
+        run: |
+          set -o pipefail
+          ${{ matrix.command }} 2>&1 | tee desktop-build.log
+      - name: Report packaging failure
+        if: failure()
+        shell: bash
+        run: |
+          node -e "const fs=require('fs');const log=fs.readFileSync('desktop-build.log','utf8').slice(-14000);fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'\n### Packaging log\n\n\`\`\`text\n'+log+'\n\`\`\`\n');console.log('::error::'+log.replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A'));"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
