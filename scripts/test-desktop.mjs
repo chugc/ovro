@@ -26,6 +26,7 @@ try {
     if (message.type() === 'error') errors.push(message.text());
   });
 
+  await page.waitForURL('file:///**');
   await page.locator('.dictionary-inline-badge').waitFor({ timeout: 30_000 });
   const desktop = await page.evaluate(() => window.ovroDesktop ? {
     isDesktop: window.ovroDesktop.isDesktop,
@@ -48,6 +49,7 @@ try {
   reportError(error);
   if (page) {
     console.log('Renderer errors:', errors);
+    console.log('Packaged URL:', page.url());
     console.log('Packaged page:', (await page.locator('body').innerText()).slice(0, 1500));
   }
   process.exitCode = 1;
