@@ -79,6 +79,7 @@ jobs:
       - name: Publish verified desktop installers
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           {
