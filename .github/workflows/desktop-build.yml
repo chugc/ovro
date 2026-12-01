@@ -1,0 +1,142 @@
+name: Build Windows and Linux apps
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'arena/**'
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            command: npm run dist:win
+            artifact: ovro-windows
+          - os: ubuntu-latest
+            command: npm run dist:linux
+            artifact: ovro-linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Package desktop app
+        shell: bash
+        run: |
+          set -o pipefail
+          ${{ matrix.command }} 2>&1 | tee desktop-build.log
+      - name: Report packaging failure
+        if: failure()
+        shell: bash
+        run: |
+          node -e "const fs=require('fs');const log=fs.readFileSync('desktop-build.log','utf8').slice(-14000);fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'\n### Packaging log\n\n\`\`\`text\n'+log+'\n\`\`\`\n');console.log('::error::'+log.replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A'));"
+      - name: Smoke-test packaged desktop app
+        shell: bash
+        run: |
+          set -o pipefail
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            node scripts/test-desktop.mjs release/win-unpacked/Ovro.exe 2>&1 | tee desktop-test.log
+          else
+            xvfb-run -a node scripts/test-desktop.mjs release/linux-unpacked/ovro 2>&1 | tee desktop-test.log
+          fi
+      - name: Report desktop test failure
+        if: failure()
+        shell: bash
+        run: |
+          node -e "const fs=require('fs');const log=fs.readFileSync('desktop-test.log','utf8').slice(-14000);console.log('::error::'+log.replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A'));"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            release/*.exe
+            release/*.AppImage
+            release/*.deb
+          if-no-files-found: error
+
+  windows-ime:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: negrutiu/nsis-install@9c575d44c2938a43e38a305caeb403de90303c60 # v3
+      - name: Build, test, and package native Windows IME
+        shell: pwsh
+        run: |
+          $log = Join-Path $PWD 'native-ime-build.log'
+          try {
+            & './native/windows-ime/package.ps1' *>&1 | Tee-Object -FilePath $log
+            if ($LASTEXITCODE -ne 0) { throw "Native IME build exited with $LASTEXITCODE" }
+            $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+            Push-Location native/windows-ime
+            try {
+              & makensis /V4 /WX "/DVERSION=$version" installer.nsi *>&1 | Tee-Object -FilePath $log -Append
+              if ($LASTEXITCODE -ne 0) { throw "NSIS wrapper build exited with $LASTEXITCODE" }
+            } finally {
+              Pop-Location
+            }
+          } catch {
+            if (Test-Path $log) {
+              $tail = (Get-Content $log -Raw)
+              $tail = $tail.Substring([Math]::Max(0, $tail.Length - 14000))
+              $escaped = $tail.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+              Write-Host "::error::$escaped"
+            }
+            Write-Host $_
+            exit 1
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ovro-windows-ime
+          path: |
+            native/windows-ime/artifacts/Ovro-Anywhere-*.zip
+            native/windows-ime/artifacts/Ovro-Anywhere-Setup-*.exe
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [desktop, windows-ime]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: downloaded
+      - name: Publish verified desktop installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          {
+            if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+              gh release create "$GITHUB_REF_NAME" \
+                --title "Ovro ${GITHUB_REF_NAME#v}" \
+                --generate-notes
+            fi
+            gh release upload "$GITHUB_REF_NAME" \
+              downloaded/ovro-windows/*.exe \
+              downloaded/ovro-windows-ime/*.zip \
+              downloaded/ovro-windows-ime/*.exe \
+              downloaded/ovro-linux/*.AppImage \
+              downloaded/ovro-linux/*.deb \
+              --clobber
+          } 2>&1 | tee desktop-release.log
+      - name: Report release failure
+        if: failure()
+        run: |
+          find downloaded -maxdepth 3 -type f -printf '%p (%s bytes)\n'
+          node -e "const fs=require('fs');const log=fs.readFileSync('desktop-release.log','utf8').slice(-14000);console.log('::error::'+log.replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A'));"
