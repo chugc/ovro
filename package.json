@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.1.0",
   "description": "A modern Bangla phonetic keyboard with a large offline dictionary for Windows, Linux, and the web.",
+  "author": "Ovro contributors",
   "license": "GPL-3.0-only",
   "type": "module",
   "main": "electron/main.cjs",

@@ -36,10 +36,4 @@ linux:
     - target: deb
       arch: [x64]
   artifactName: Ovro-${version}-Linux-${arch}.${ext}
-  desktop:
-    Name: Ovro
-    GenericName: Bangla Phonetic Keyboard
-    Comment: Type Bangla easily with Avro-compatible phonetics and a large offline dictionary
-    Keywords: Bangla;Bengali;Keyboard;Phonetic;Avro;
-    StartupWMClass: Ovro
 publish: null
