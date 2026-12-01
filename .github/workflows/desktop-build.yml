@@ -46,11 +46,17 @@ jobs:
       - name: Smoke-test packaged desktop app
         shell: bash
         run: |
+          set -o pipefail
           if [ "$RUNNER_OS" = "Windows" ]; then
-            npm run test:desktop -- release/win-unpacked/Ovro.exe
+            node scripts/test-desktop.mjs release/win-unpacked/Ovro.exe 2>&1 | tee desktop-test.log
           else
-            xvfb-run -a npm run test:desktop -- release/linux-unpacked/ovro
+            xvfb-run -a node scripts/test-desktop.mjs release/linux-unpacked/ovro 2>&1 | tee desktop-test.log
           fi
+      - name: Report desktop test failure
+        if: failure()
+        shell: bash
+        run: |
+          node -e "const fs=require('fs');const log=fs.readFileSync('desktop-test.log','utf8').slice(-14000);console.log('::error::'+log.replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A'));"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}

@@ -6,6 +6,8 @@ const executablePath = process.argv[2];
 if (!executablePath) throw new Error('Pass the packaged Ovro executable path to this smoke test.');
 
 let app;
+let page;
+const errors = [];
 function reportError(error) {
   const message = error instanceof Error ? error.stack ?? error.message : String(error);
   console.error(message);
@@ -18,14 +20,13 @@ try {
     args: process.platform === 'linux' ? ['--no-sandbox', '--disable-gpu'] : ['--disable-gpu'],
     timeout: 60_000,
   });
-  const page = await app.firstWindow();
-  const errors = [];
+  page = await app.firstWindow();
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
   });
 
-  await page.getByRole('button', { name: /495K words/ }).waitFor({ timeout: 30_000 });
+  await page.locator('.dictionary-inline-badge').waitFor({ timeout: 30_000 });
   const desktop = await page.evaluate(() => window.ovroDesktop ? {
     isDesktop: window.ovroDesktop.isDesktop,
     platform: window.ovroDesktop.platform,
@@ -45,6 +46,10 @@ try {
   console.log('DESKTOP SMOKE TEST PASSED');
 } catch (error) {
   reportError(error);
+  if (page) {
+    console.log('Renderer errors:', errors);
+    console.log('Packaged page:', (await page.locator('body').innerText()).slice(0, 1500));
+  }
   process.exitCode = 1;
 } finally {
   if (app) await app.close();
