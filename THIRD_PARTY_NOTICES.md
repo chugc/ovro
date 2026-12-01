@@ -38,6 +38,19 @@ The combined collection is distributed under GPL-3.0, consistently with Ovro's r
 - License: **MPL-2.0**
 - Ovro adds a small custom dictionary and suggestion interface while retaining the package license.
 
+## Ovro Anywhere native Windows engine
+
+- Project: **Lekhoni — Bangla phonetic IME for Windows**
+- Repository: https://github.com/muhiminulhasan/lekhoni
+- Imported revision: `7431dd7af636064a61b886b161edb14f44c4015b`
+- Integrated at: `native/windows-ime/`
+- Source license: **MIT**, with separate upstream licenses for dictionary, layout, phrase, and other data
+- Ovro integration: new COM/profile identities, Ovro product names and icon, separate installation and local-learning paths, compact package metadata
+
+The native companion's dictionary is a separate Lekhoni corpus, not the 494,748-word Ovro editor collection. Its large trigram prediction data and corresponding Wikipedia corpus are omitted; dictionary candidates, curated phrases/autocorrect, static hints, and local selection learning remain. Internal `Lekhoni*` filenames are retained without removing attribution.
+
+The upstream `LICENSE`, `THIRD_PARTY_NOTICES.md`, `data/README.md`, source-form TSVs, and `third-party-licenses/` are preserved in that directory and included in release packages. See `native/windows-ime/UPSTREAM.md` for the exact integration and omissions. Native packages inherit the upstream data licenses, including GPL-2.0-or-later and MPL-2.0 portions; Ovro's GPL-3.0-only application license does not replace them.
+
 ## Fonts
 
 - **Manrope**, distributed through `@fontsource-variable/manrope` under the SIL Open Font License 1.1.

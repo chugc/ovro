@@ -11,19 +11,26 @@
 - **Local notes** with automatic saving, recent-note navigation, create, rename, and delete
 - **Copy and save** Bangla Unicode text as a UTF-8 `.txt` file
 - **Native Windows and Linux desktop shell** with application menus and Save As dialog
+- **Experimental Ovro Anywhere for Windows**: a compact native TSF phonetic IME for compatible apps, with candidates, autocorrect, and local selection learning
 - **Practice mode** and a searchable phonetic guide
 - **Light and dark themes**, adjustable editor text size, and optional soft key sounds
 - **Installable PWA** with offline assets and bundled fonts
 - **Responsive, accessible interface** with keyboard shortcuts and reduced-motion support
 - **Private by default**: no account, analytics, backend, or remote text storage
 
-> Ovro is a writing app, not an operating-system-level IME. Write in Ovro, then copy your Bangla text into any other app.
+> The main Ovro editor remains a copy-based writing app. The separate experimental **Ovro Anywhere** Windows companion adds operating-system-level TSF input. Linux native IME support is not yet included.
 
 ## Desktop apps
 
-Download the verified Windows installer, Linux AppImage, or Linux DEB from the [Ovro 1.1.0 release](https://github.com/chugc/ovro/releases/tag/v1.1.0). These packages are not code-signed, so Windows SmartScreen may ask for confirmation before installation.
+Download the Windows installer, Linux AppImage, Linux DEB, or compact Ovro Anywhere ZIP from the [Ovro 1.2.0 release](https://github.com/chugc/ovro/releases/tag/v1.2.0). These packages are not code-signed, so Windows SmartScreen may ask for confirmation before installation.
 
 Ovro uses a secure Electron shell with context isolation, sandboxing, no renderer Node integration, validated asset IPC, and native text-file saving.
+
+### Ovro Anywhere: native Windows typing (experimental)
+
+Extract `Ovro-Anywhere-1.2.0-Windows-x86-x64.zip`, run `Ovro-Anywhere-Setup.exe` as administrator, then select **Ovro Bangla Phonetic** with **Win+Space**. The native TSF companion can type into compatible Windows applications without copying from the editor. It includes Avro phonetics, dictionary candidates, autocorrect, and local selection learning, but omits the large trigram prediction corpus.
+
+This is an unsigned integration build. Native core, robustness, end-to-end, and TSF smoke tests run in CI, but the complete live-host matrix (Word, browsers, chat apps, and different Windows versions) still needs validation. Keep another keyboard enabled and test in a disposable document first. Read [`native/windows-ime/OVRO.md`](./native/windows-ime/OVRO.md) for installation, controls, privacy, limitations, and uninstall instructions. Upstream provenance is in [`native/windows-ime/UPSTREAM.md`](./native/windows-ime/UPSTREAM.md).
 
 ### Run the desktop app
 
@@ -44,7 +51,7 @@ Run on Windows, or use the included GitHub Actions workflow:
 npm run dist:win
 ```
 
-Output: `release/Ovro-Setup-1.1.0-Windows-x64.exe`
+Output: `release/Ovro-Setup-1.2.0-Windows-x64.exe`
 
 The NSIS installer supports a desktop shortcut, Start Menu shortcut, and an optional custom installation directory.
 
@@ -58,19 +65,19 @@ npm run dist:linux
 
 Outputs:
 
-- `release/Ovro-1.1.0-Linux-x86_64.AppImage`
-- `release/Ovro-1.1.0-Linux-amd64.deb`
+- `release/Ovro-1.2.0-Linux-x86_64.AppImage`
+- `release/Ovro-1.2.0-Linux-amd64.deb`
 
 The `.deb` installs a desktop-menu entry. The AppImage can be run directly after marking it executable:
 
 ```bash
-chmod +x release/Ovro-1.1.0-Linux-x86_64.AppImage
-./release/Ovro-1.1.0-Linux-x86_64.AppImage
+chmod +x release/Ovro-1.2.0-Linux-x86_64.AppImage
+./release/Ovro-1.2.0-Linux-x86_64.AppImage
 ```
 
 ### Automated Windows + Linux builds
 
-`.github/workflows/desktop-build.yml` runs tests, builds both desktop targets on native Windows and Ubuntu runners, and launches each packaged app to verify native menus, dictionary search and pagination, word insertion, and UTF-8 Save As. Run it manually with **Actions → Build Windows and Linux apps → Run workflow**, or push a `v*` tag. Installers are uploaded as the `ovro-windows` and `ovro-linux` workflow artifacts. Open the completed workflow run to download them (GitHub sign-in is required for artifact downloads). A `v*` tag run also publishes the three verified packages to GitHub Releases.
+`.github/workflows/desktop-build.yml` runs tests, builds both desktop targets on native Windows and Ubuntu runners, and launches each packaged app to verify native menus, dictionary search and pagination, word insertion, and UTF-8 Save As. Run it manually with **Actions → Build Windows and Linux apps → Run workflow**, or push a `v*` tag. A separate Windows job builds and tests the x86/x64 native IME and packages it as `ovro-windows-ime`. Installers are uploaded as workflow artifacts; open the completed run to download them (GitHub sign-in is required). A `v*` tag run also publishes all four verified packages to GitHub Releases.
 
 For a local smoke test after packaging, run `npm run test:desktop -- release/win-unpacked/Ovro.exe` on Windows or `xvfb-run -a npm run test:desktop -- release/linux-unpacked/ovro` on a Linux build host.
 
@@ -139,6 +146,7 @@ On the on-screen keyboard, double-click **Shift** or use **caps** to toggle Caps
 
 ```text
 electron/            Secure desktop main process and preload bridge
+native/windows-ime/  Ovro Anywhere TSF companion and pinned Lekhoni engine
 src/
   assets/            Compressed 494,748-word collection and metadata
   components/        Keyboard, dictionary, logo, modal, and toggle components
