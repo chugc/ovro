@@ -14,6 +14,7 @@ Ovro Anywhere's Windows text service is an integration of **Lekhoni**, an offlin
 - User-facing profile, installer, candidate UI, product metadata, installation paths, and selection-memory paths use the Ovro name.
 - The Ovro icon replaces the upstream application icon.
 - Packages use the Ovro Anywhere name and the Ovro release version.
+- An NSIS single-file wrapper embeds the native setup, both architectures, notices, and source-form data; the upstream setup accepts `--no-pause` so the wrapper can own the completion UI.
 - Internal project and binary filenames such as `LekhoniIME.dll` are deliberately retained to avoid untested build-system changes; they do not remove or replace upstream attribution.
 
 ## Data omitted from this compact integration

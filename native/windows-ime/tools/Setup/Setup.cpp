@@ -41,7 +41,7 @@ constexpr wchar_t kInstallDirName[] = L"Ovro";
 constexpr wchar_t kDisplayName[] = L"Ovro Bangla Phonetic IME";
 constexpr wchar_t kPublisher[] = L"Ovro contributors (Lekhoni engine)";
 // Bump together with the release version recorded in RELEASE_CHECKLIST.md.
-constexpr wchar_t kVersion[] = L"1.2.0";
+constexpr wchar_t kVersion[] = L"1.2.1";
 constexpr wchar_t kUninstallKey[] =
     L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\OvroIME";
 
@@ -510,6 +510,7 @@ int relaunchElevated(const std::wstring& arguments) {
 int wmain(int argc, wchar_t** argv) {
     bool uninstall = false;
     bool dryRun = false;
+    bool noPause = false;
     std::wstring arguments;
     for (int i = 1; i < argc; ++i) {
         const std::wstring_view argument = argv[i];
@@ -519,6 +520,11 @@ int wmain(int argc, wchar_t** argv) {
         } else if (argument == L"--dry-run") {
             dryRun = true;
             arguments += L"--dry-run";
+        } else if (argument == L"--no-pause") {
+            // Used by the single-file NSIS wrapper, which owns the user-facing
+            // completion dialog and waits for this process itself.
+            noPause = true;
+            arguments += L" --no-pause";
         } else if (argument == L"--help" || argument == L"-h" || argument == L"/?") {
             std::wcout << L"Usage: LekhoniSetup [ --uninstall ] [ --dry-run ]\n"
                           L"  (no arguments)  install Lekhoni (elevates itself)\n"
@@ -546,6 +552,8 @@ int wmain(int argc, wchar_t** argv) {
     } else {
         exitCode = doInstall(dryRun);
     }
-    pauseIfDoubleClicked();
+    if (!noPause) {
+        pauseIfDoubleClicked();
+    }
     return exitCode;
 }
