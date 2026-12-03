@@ -987,7 +987,7 @@ TextService::KeyDecision TextService::classify(WPARAM key, LPARAM parameter) con
     }
 
     if (inputMode_ == InputMode::DirectBangla) {
-        const wchar_t ch = translateKey(key, lParam);
+        const wchar_t ch = characterFromKey(key, parameter);
         if (ch >= 0x20 && ch <= 0x7E &&
             !bn::mapDirectBanglaKey(static_cast<char>(ch)).empty()) {
             decision.action = KeyAction::DirectBanglaInsert;
