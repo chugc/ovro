@@ -36,7 +36,7 @@ See data/README.md.
 }
 $root = $PSScriptRoot
 $artifacts = Join-Path $root 'artifacts'
-$package = Join-Path $artifacts 'Ovro-Anywhere-1.2.1-Windows-x86-x64'
+$package = Join-Path $artifacts 'Ovro-Anywhere-1.2.2-Windows-x86-x64'
 $archive = "$package.zip"
 
 # Always rebuild so a package cannot silently contain stale binaries.
