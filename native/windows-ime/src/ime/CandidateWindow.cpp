@@ -418,7 +418,7 @@ void CandidateWindow::paint(HWND window) {
 
     RECT commitButton{client.right - 110, footerTop + 9, client.right - 13, footerTop + 39};
     roundedFill(deviceContext, commitButton, kAccent, 11);
-    drawLabel(deviceContext, boldFont_, RGB(255, 255, 255), L"F12  Commit", commitButton,
+    drawLabel(deviceContext, boldFont_, RGB(255, 255, 255), L"F12  Mode", commitButton,
               DT_CENTER | DT_SINGLELINE | DT_VCENTER);
 
     EndPaint(window, &paint);

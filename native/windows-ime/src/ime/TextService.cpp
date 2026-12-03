@@ -6,6 +6,7 @@
 #include "WinText.h"
 
 #include "lekhoni/AvroLayoutEngine.h"
+#include "lekhoni/DirectBanglaLayout.h"
 #include "lekhoni/WordPrefix.h"
 
 #include <algorithm>
@@ -975,15 +976,27 @@ TextService::KeyDecision TextService::classify(WPARAM key, LPARAM parameter) con
         }
     }
 
-    switch (key) {
-    case VK_F12:
-        // F12 is an explicit, newline-free commit. With no composition it is
-        // deliberately left to the application; while composing it commits
-        // the main word or whichever candidate the user selected.
-        if ((composing_ || banglaSuggestionActive_) && !isDown(VK_SHIFT)) {
-            decision.action = KeyAction::CommitCandidate;
+    if (key == VK_F12 && !isDown(VK_SHIFT) && !isDown(VK_CONTROL) && !isDown(VK_MENU)) {
+        // F12 cycles between Ovro Phonetic, Direct Bangla, and English modes.
+        decision.action = KeyAction::CycleMode;
+        return decision;
+    }
+
+    if (inputMode_ == InputMode::English) {
+        return decision;
+    }
+
+    if (inputMode_ == InputMode::DirectBangla) {
+        const wchar_t ch = translateKey(key, lParam);
+        if (ch >= 0x20 && ch <= 0x7E &&
+            !bn::mapDirectBanglaKey(static_cast<char>(ch)).empty()) {
+            decision.action = KeyAction::DirectBanglaInsert;
+            decision.character = ch;
         }
         return decision;
+    }
+
+    switch (key) {
     case VK_BACK:
         if (composing_) {
             decision.action = KeyAction::Backspace;
@@ -1263,14 +1276,42 @@ HRESULT TextService::execute(const KeyDecision& decision, ITfContext* context, B
         }
         *eaten = TRUE;
         return S_OK;
-    case KeyAction::CommitCandidate:
+    case KeyAction::CycleMode:
         *eaten = TRUE;
         if (banglaSuggestionActive_) {
             (void)finishBanglaSuggestion({});
-        } else {
+        } else if (composing_) {
             (void)finishComposition({}, false);
         }
+        switch (inputMode_) {
+        case InputMode::OvroPhonetic:
+            inputMode_ = InputMode::DirectBangla;
+            break;
+        case InputMode::DirectBangla:
+            inputMode_ = InputMode::English;
+            break;
+        case InputMode::English:
+            inputMode_ = InputMode::OvroPhonetic;
+            break;
+        }
         return S_OK;
+    case KeyAction::DirectBanglaInsert: {
+        const std::string_view mapped =
+            bn::mapDirectBanglaKey(static_cast<char>(decision.character));
+        if (mapped.empty()) {
+            *eaten = FALSE;
+            return S_OK;
+        }
+        ITfContext* resolved = nullptr;
+        if (FAILED(resolveContext(context, &resolved))) {
+            *eaten = FALSE;
+            return S_OK;
+        }
+        const HRESULT inserted = requestEdit(resolved, EditMode::Insert, toWide(mapped));
+        resolved->Release();
+        *eaten = SUCCEEDED(inserted) ? TRUE : FALSE;
+        return S_OK;
+    }
     case KeyAction::CommitAndForward:
         if (banglaSuggestionActive_) {
             clearBanglaSuggestions();

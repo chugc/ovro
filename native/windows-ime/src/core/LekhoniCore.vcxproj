@@ -65,6 +65,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AvroLayoutEngine.cpp" />
+    <ClCompile Include="DirectBanglaLayout.cpp" />
     <ClCompile Include="SelectionMemory.cpp" />
     <ClCompile Include="TrigramModel.cpp" />
     <ClCompile Include="Dictionary.cpp" />

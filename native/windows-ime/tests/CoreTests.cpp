@@ -1,4 +1,5 @@
 #include "lekhoni/Dictionary.h"
+#include "lekhoni/DirectBanglaLayout.h"
 #include "lekhoni/InputEngine.h"
 #include "lekhoni/PhoneticTransliterator.h"
 #include "lekhoni/Utf.h"
@@ -863,6 +864,18 @@ void testRaniRegression() {
     expectEqual(converter.transliterate("rani"), "রানি", "raw rani transliteration stays correct");
 }
 
+void testDirectBanglaLayout() {
+    expectEqual(lekho::bn::mapDirectBanglaKey('z'), "্য", "direct bangla z -> য-ফলা");
+    expectEqual(lekho::bn::mapDirectBanglaKey('Z'), "্র", "direct bangla Z -> র-ফলা");
+    expectEqual(lekho::bn::mapDirectBanglaKey('f'), "া", "direct bangla f -> আ-কার");
+    expectEqual(lekho::bn::mapDirectBanglaKey('F'), "অ", "direct bangla F -> অ");
+    expectEqual(lekho::bn::mapDirectBanglaKey('g'), "্", "direct bangla g -> হসন্ত");
+    expectEqual(lekho::bn::mapDirectBanglaKey('G'), "।", "direct bangla G -> দাড়ি");
+    expectEqual(lekho::bn::mapDirectBanglaKey('j'), "ক", "direct bangla j -> ক");
+    expectEqual(lekho::bn::mapDirectBanglaKey('1'), "১", "direct bangla 1 -> ১");
+    expect(lekho::bn::mapDirectBanglaKey(' ').empty(), "direct bangla space is unmapped");
+}
+
 void testNuktaSpelling() {
     // gur/guR are different words in Bangla (গুর vs গুড়). The dictionary
     // keys keep the distinction: guR resolves to গুড় exactly, gur does not.
@@ -899,6 +912,7 @@ int main() {
     testBackspaceEditing();
     testPhraseLayer();
     testRaniRegression();
+    testDirectBanglaLayout();
     testPhonetics();
 
     if (failures != 0) {
