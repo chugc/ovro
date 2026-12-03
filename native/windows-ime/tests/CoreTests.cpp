@@ -793,17 +793,19 @@ void testTrigramModel() {
     expect(sawContinuation, "the trigram continuation reaches the candidate list");
 
     // Regression: the continuation must survive a crowded list. With the full
-    // corpus the dictionary tail used to consume all nine slots at the first
-    // keystroke, so the prediction never reached the user. The dictionary
-    // here deliberately offers no word for the typed prefix beyond the crowd,
-    // making the continuation reachable only through the reserved slot.
+    // corpus the dictionary tail used to consume the entire list at the first
+    // keystroke, so the prediction never reached the user. This crowd exceeds
+    // even the expanded 24-word budget, making the reserved slots load-bearing.
     lekho::bn::DictionaryBuilder crowd;
-    const char* crowdKeys[] = {"ba", "bb", "bc", "bd", "be", "bf",
-                               "bg", "bh", "bi", "bj", "bk", "bl"};
-    const char* crowdWords[] = {"বক", "বখ", "বগ", "বঘ", "বঙ", "বচ",
-                                "বছ", "বজ", "বঝ", "বঞ", "বট", "বঠ"};
-    for (int index = 0; index < 12; ++index) {
-        expect(crowd.add(crowdKeys[index], crowdWords[index], 9000), "add crowd word");
+    for (char32_t index = 0; index < 32; ++index) {
+        std::string key = "b";
+        key.push_back(static_cast<char>('a' + index % 26));
+        if (index >= 26) {
+            key.push_back(static_cast<char>('a' + index - 26));
+        }
+        std::string word = "ব";
+        lekho::bn::appendUtf8(word, 0x0985U + index);
+        expect(crowd.add(key, word, 9000), "add crowd word");
     }
     lekho::bn::InputEngine crowdedEngine;
     expect(crowdedEngine.loadDictionary(crowd.build()), "crowded engine dictionary");
@@ -817,9 +819,48 @@ void testTrigramModel() {
             sawPrediction = true;
         }
     }
-    expect(crowdedEngine.candidates().size() <= 9, "the crowded list stays within nine");
+    expect(crowdedEngine.candidates().size() == lekho::bn::InputEngine::kMaximumCandidates,
+           "a crowded prefix fills all 24 deterministic suggestion slots");
     expect(sawPrediction,
            "the trigram prediction is reachable despite a crowded dictionary");
+}
+
+void testRaniRegression() {
+    // User-reported regression: rani must never commit নি্ব. Keep an
+    // intentionally bad core entry in this fixture so the test proves the
+    // shipped phrase-layer mechanism can repair the main result, rather than
+    // merely passing because today's general corpus happens to be correct.
+    lekho::bn::DictionaryBuilder core;
+    expect(core.add("rani", "নি্ব", 100), "add malformed rani regression fixture");
+    expect(core.add("ranee", "রানী", 100), "add ranee regression fixture");
+    lekho::bn::DictionaryBuilder phrases;
+    expect(phrases.add("rani", "রানি", 24000), "add curated rani correction");
+    expect(phrases.add("ranee", "রানি", 20000), "add curated ranee correction");
+
+    lekho::bn::InputEngine engine;
+    expect(engine.loadDictionary(core.build()), "rani regression core loads");
+    expect(engine.loadPhrases(phrases.build()), "rani regression phrases load");
+    for (const std::string_view key : {std::string_view("rani"), std::string_view("ranee")}) {
+        engine.reset();
+        for (const char value : key) {
+            engine.appendCodePoint(static_cast<unsigned char>(value));
+        }
+        expectEqual(engine.directOutput(), "রানি", "rani variant has the corrected main output");
+        expect(!engine.candidates().empty() && engine.candidates().front().utf8 == "রানি",
+               "rani variant keeps রানি in the commit slot");
+        expect(engine.directOutput() != "নি্ব", "rani never resolves to the reported নি্ব");
+    }
+
+    // Recomputation after editing must not lose the correction either.
+    engine.reset();
+    for (const char value : std::string_view("ranix")) {
+        engine.appendCodePoint(static_cast<unsigned char>(value));
+    }
+    expect(engine.backspace(), "edit rani regression input");
+    expectEqual(engine.directOutput(), "রানি", "backspace recomputes the corrected rani output");
+
+    lekho::bn::PhoneticTransliterator converter;
+    expectEqual(converter.transliterate("rani"), "রানি", "raw rani transliteration stays correct");
 }
 
 void testNuktaSpelling() {
@@ -857,6 +898,7 @@ int main() {
     testNuktaSpelling();
     testBackspaceEditing();
     testPhraseLayer();
+    testRaniRegression();
     testPhonetics();
 
     if (failures != 0) {

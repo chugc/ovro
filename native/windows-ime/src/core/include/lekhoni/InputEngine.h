@@ -4,6 +4,7 @@
 #include "lekhoni/SelectionMemory.h"
 #include "lekhoni/TrigramModel.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -23,6 +24,11 @@ struct InputCandidate {
 // reused by desktop, mobile, or test frontends.
 class InputEngine final {
 public:
+    // Keep a deep, deterministic list for paged candidate UIs. The first page
+    // stays focused; PageDown reveals lower-ranked completions and spelling
+    // alternatives instead of throwing them away at the old nine-word limit.
+    static constexpr std::size_t kMaximumCandidates = 24;
+
     bool loadDictionary(std::string bytes);
     // Loads an optional curated phrase layer consulted before the main
     // dictionary. Phrases are project-authored and MIT-licensed, unlike the
@@ -41,8 +47,8 @@ public:
     bool backspace() noexcept;
 
     void refreshCandidates();
-    [[nodiscard]] std::vector<InputCandidate> suggestBangla(std::string_view prefix,
-                                                            std::size_t limit = 9) const;
+    [[nodiscard]] std::vector<InputCandidate> suggestBangla(
+        std::string_view prefix, std::size_t limit = kMaximumCandidates) const;
 
     [[nodiscard]] const std::string& rawInput() const noexcept { return rawInput_; }
     [[nodiscard]] const std::string& directOutput() const noexcept { return directOutput_; }

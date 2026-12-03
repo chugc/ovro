@@ -16,6 +16,7 @@
 #include <atomic>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <fstream>
 #include <iostream>
 #include <iterator>
@@ -630,8 +631,8 @@ void testEngineOperationFuzz() {
                std::string("after ") + operation + " the raw input is valid UTF-8");
         expect(lekho::bn::isValidUtf8(engine.directOutput()),
                std::string("after ") + operation + " the direct output is valid UTF-8");
-        expect(engine.candidates().size() <= 9,
-               std::string("after ") + operation + " the candidate list is capped at nine");
+        expect(engine.candidates().size() <= lekho::bn::InputEngine::kMaximumCandidates,
+               std::string("after ") + operation + " the candidate list is capped at 24");
         const auto& candidates = engine.candidates();
         for (std::size_t i = 0; i < candidates.size(); ++i) {
             expect(lekho::bn::isValidUtf8(candidates[i].utf8),
@@ -764,7 +765,8 @@ void testEngineInvariants() {
         }
         feed(engine, input);
 
-        expect(engine.candidates().size() <= 9, "the candidate list never exceeds nine");
+        expect(engine.candidates().size() <= lekho::bn::InputEngine::kMaximumCandidates,
+           "the candidate list never exceeds 24");
         const auto& candidates = engine.candidates();
         for (std::size_t i = 1; i < candidates.size(); ++i) {
             expect(candidates[i].utf8 != candidates[i - 1].utf8,

@@ -79,6 +79,7 @@ private:
         CandidatePagePrevious,
         CandidatePageNext,
         CandidateSelect,
+        CommitCandidate,
         CommitAndForward,
         BanglaSuggest,
     };

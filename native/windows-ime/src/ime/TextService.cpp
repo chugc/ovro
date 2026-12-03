@@ -24,6 +24,8 @@ constexpr std::size_t kMaximumDictionaryBytes = 128U * 1024U * 1024U;
 // than the core dictionary.
 constexpr std::size_t kMaximumPhraseBytes = 4U * 1024U * 1024U;
 constexpr LONG kMaximumEditCharacters = 1'000'000;
+static_assert(CandidateWindow::kMaximumCandidates == bn::InputEngine::kMaximumCandidates,
+              "The engine and both candidate renderers must expose the same full list");
 
 bool isDown(int virtualKey) noexcept {
     return (GetKeyState(virtualKey) & 0x8000) != 0;
@@ -959,15 +961,29 @@ TextService::KeyDecision TextService::classify(WPARAM key, LPARAM parameter) con
         default:
             break;
         }
-        if (key >= '1' && key <= '9' && !isDown(VK_SHIFT) &&
-            static_cast<std::size_t>(key - '1') < candidateWindow_.count()) {
-            decision.action = KeyAction::CandidateSelect;
-            decision.candidateIndex = static_cast<std::size_t>(key - '1');
-            return decision;
+        if (key >= '1' && key <= '8' && !isDown(VK_SHIFT)) {
+            // Number keys are page-relative: 1 is always the first visible
+            // row, including after PageDown. Selection/commit still uses the
+            // absolute index so learning and TSF see the same word.
+            const std::size_t index = candidateWindow_.pageStart() +
+                                      static_cast<std::size_t>(key - '1');
+            if (index < candidateWindow_.count()) {
+                decision.action = KeyAction::CandidateSelect;
+                decision.candidateIndex = index;
+                return decision;
+            }
         }
     }
 
     switch (key) {
+    case VK_F12:
+        // F12 is an explicit, newline-free commit. With no composition it is
+        // deliberately left to the application; while composing it commits
+        // the main word or whichever candidate the user selected.
+        if ((composing_ || banglaSuggestionActive_) && !isDown(VK_SHIFT)) {
+            decision.action = KeyAction::CommitCandidate;
+        }
+        return decision;
     case VK_BACK:
         if (composing_) {
             decision.action = KeyAction::Backspace;
@@ -1223,12 +1239,12 @@ HRESULT TextService::execute(const KeyDecision& decision, ITfContext* context, B
         *eaten = TRUE;
         return S_OK;
     case KeyAction::CandidatePagePrevious:
-        candidateWindow_.select(0);
+        candidateWindow_.selectPreviousPage();
         notifyCandidateUiSelection();
         *eaten = TRUE;
         return S_OK;
     case KeyAction::CandidatePageNext:
-        candidateWindow_.select(candidateWindow_.count() - 1);
+        candidateWindow_.selectNextPage();
         notifyCandidateUiSelection();
         *eaten = TRUE;
         return S_OK;
@@ -1246,6 +1262,14 @@ HRESULT TextService::execute(const KeyDecision& decision, ITfContext* context, B
             return S_OK;
         }
         *eaten = TRUE;
+        return S_OK;
+    case KeyAction::CommitCandidate:
+        *eaten = TRUE;
+        if (banglaSuggestionActive_) {
+            (void)finishBanglaSuggestion({});
+        } else {
+            (void)finishComposition({}, false);
+        }
         return S_OK;
     case KeyAction::CommitAndForward:
         if (banglaSuggestionActive_) {
@@ -1495,7 +1519,7 @@ void TextService::setBanglaSuggestions(std::string prefix, ITfContext* context) 
         return;
     }
 
-    banglaCandidates_ = engine_.suggestBangla(normalized, 9);
+    banglaCandidates_ = engine_.suggestBangla(normalized, CandidateWindow::kMaximumCandidates);
     if (banglaCandidates_.size() < 2) {
         banglaCandidates_.clear();
         return;
@@ -1517,11 +1541,11 @@ void TextService::setBanglaSuggestions(std::string prefix, ITfContext* context) 
             continue;
         }
         display.push_back(std::move(text));
-        if (display.size() == 9) {
+        if (display.size() == CandidateWindow::kMaximumCandidates) {
             break;
         }
     }
-    candidateWindow_.setCandidates(std::move(display));
+    candidateWindow_.setCandidates(std::move(display), original);
     syncCandidateUi();
     adviseLayoutSink();
 }
@@ -1535,11 +1559,11 @@ void TextService::updateCandidates() {
             continue;
         }
         candidates.push_back(std::move(text));
-        if (candidates.size() == 9) {
+        if (candidates.size() == CandidateWindow::kMaximumCandidates) {
             break;
         }
     }
-    candidateWindow_.setCandidates(std::move(candidates));
+    candidateWindow_.setCandidates(std::move(candidates), toWide(engine_.rawInput()));
     if (candidateWindow_.count() < 2) {
         candidateWindow_.hide();
         endCandidateUi();

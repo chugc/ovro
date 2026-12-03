@@ -137,13 +137,15 @@ Lekhoni installs a Bengali Bangladesh (`0x0845`) profile. Select
 | `dhaka` | ঢাকা (dictionary correction) |
 | `swopno` | স্বপ্ন |
 | `vasha` | ভাষা |
+| `rani`, `ranee` | রানি |
 
 ### বাংলায় ব্যবহার
 
 - `Win+Space` দিয়ে **Lekhoni Bangla Phonetic** নির্বাচন করুন।
 - বানান লিখুন — যেমন `bangla`, `ami`, `montri` — আর বাংলা লেখা দেখুন।
-- পরামর্শ দেখতে `Down`/`Up` বা `1`–`9` ব্যবহার করুন; `Space` দিয়ে লিখুন।
-- পুরোনো বাংলা শব্দের পরামর্শ চাইলে caret-এর পরে `Ctrl+Space` চাপুন।
+- সর্বোচ্চ ২৪টি পরামর্শের প্রতি পেজে ৮টি দেখুন; `Down`/`Up` দিয়ে বেছে নিন, আরও পেতে `PageDown` চাপুন।
+- দৃশ্যমান row-এর `1`–`8` চাপলে সেই শব্দ লিখে যাবে। প্রধান/নির্বাচিত শব্দ space বা newline ছাড়া commit করতে `F12` চাপুন।
+- `Space` দিয়ে নির্বাচিত শব্দের পরে space যোগ করুন। পুরোনো বাংলা শব্দের পরামর্শ চাইলে caret-এর পরে `Ctrl+Space` চাপুন।
 - ভুল হলে `Backspace`; পুরো শব্দ মুছতে `Ctrl+Backspace`; বাতিল করতে `Esc`।
 - আপনি যে পরামর্শ বেছে নেন, Lekhoni পরেরবার সেটিকে প্রথমে দেখায়।
 
@@ -158,7 +160,9 @@ Lekhoni installs a Bengali Bangladesh (`0x0845`) profile. Select
 | `0`–`9` | Bangla digits (inside a composition, digits select candidates only when the list is visible). |
 | `Down` / `Up` | Select the next or previous suggestion. |
 | `Tab` / `Shift+Tab` | Select the next or previous suggestion. |
-| `1`–`9` | Commit the corresponding visible suggestion. |
+| `PageDown` / `PageUp` | Move through three pages of up to 24 suggestions (eight per page). |
+| `1`–`8` | Commit the corresponding suggestion on the visible page. |
+| `F12` | Commit the main/selected word immediately, with no trailing space or newline. Outside a composition, F12 remains available to the application. |
 | `Space` | Commit the selected result and insert a space. |
 | `Enter` | Commit the current result and insert a line break. |
 | `.` (main keyboard) | Dari (।) — inserted immediately after a committed word, and applied by the layout rules inside a composition (`12.5` → ১২.৫). |

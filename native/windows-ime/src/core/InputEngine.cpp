@@ -115,14 +115,14 @@ void InputEngine::refreshCandidates() {
     std::unordered_set<std::string> seen;
     const auto addCandidate = [this, &seen](const bn::Suggestion& match, bool direct) {
         if (match.word.empty() || !seen.insert(match.word).second ||
-            candidates_.size() >= 9) {
+            candidates_.size() >= kMaximumCandidates) {
             return;
         }
         candidates_.push_back({match.word, rawInput_, match.wordId, match.score, direct});
     };
     const auto addTextCandidate = [this, &seen](std::string text, bool direct) {
         text = canonicalizeBangla(text);
-        if (text.empty() || !seen.insert(text).second || candidates_.size() >= 9) {
+        if (text.empty() || !seen.insert(text).second || candidates_.size() >= kMaximumCandidates) {
             return;
         }
         candidates_.push_back({std::move(text), rawInput_, 0, 0, direct});
@@ -132,7 +132,7 @@ void InputEngine::refreshCandidates() {
     std::vector<Suggestion> fuzzy;
     std::vector<Suggestion> phraseMatches;
     if (isPhoneticPrefix()) {
-        matches = dictionary_.lookup(SearchChannel::Phonetic, rawInput_, 9);
+        matches = dictionary_.lookup(SearchChannel::Phonetic, rawInput_, kMaximumCandidates);
         if (matches.empty() &&
             std::any_of(rawInput_.begin(), rawInput_.end(), [](char c) {
                 return c >= 'A' && c <= 'Z';
@@ -143,14 +143,14 @@ void InputEngine::refreshCandidates() {
             std::transform(folded.begin(), folded.end(), folded.begin(), [](char c) {
                 return c >= 'A' && c <= 'Z' ? static_cast<char>(c + 32) : c;
             });
-            matches = dictionary_.lookup(SearchChannel::Phonetic, folded, 9);
+            matches = dictionary_.lookup(SearchChannel::Phonetic, folded, kMaximumCandidates);
         }
         if (phrases_.isLoaded()) {
             // Capitals mark a deliberate spelling: phrase keys that
             // contain capitals answer only to exact-case input.
-            phraseMatches = phrases_.lookup(SearchChannel::Phonetic, rawInput_, 9);
+            phraseMatches = phrases_.lookup(SearchChannel::Phonetic, rawInput_, kMaximumCandidates);
         }
-        fuzzy = dictionary_.lookupFuzzyPhonetic(rawInput_, 9);
+        fuzzy = dictionary_.lookupFuzzyPhonetic(rawInput_, kMaximumCandidates);
     }
 
     // A curated phrase is the strongest signal there is: the author wrote the
@@ -215,7 +215,7 @@ void InputEngine::refreshCandidates() {
 
     // Context predictions get reserved slots. Simply appending them after the
     // dictionary tail never surfaced anything: with the full corpus any
-    // realistic prefix already fills all nine slots at the first keystroke.
+    // realistic prefix already fills the candidate list at the first keystroke.
     // The dictionary instead yields up to two of its weakest ranks so the
     // statistically likely next word is actually reachable. Direct output,
     // layout output, phrase hits, and the fuzzy-typo fallback keep their
@@ -248,7 +248,8 @@ void InputEngine::refreshCandidates() {
             collectPredictions(phrases_.predictions(contextWord_, 3));
         }
     }
-    const std::size_t dictionaryBudget = 9 - contextPredictions.size();
+    const std::size_t dictionaryBudget =
+        kMaximumCandidates - contextPredictions.size();
     for (const auto& match : matches) {
         if (candidates_.size() >= dictionaryBudget) {
             break;

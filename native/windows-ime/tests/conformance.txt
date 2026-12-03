@@ -19,6 +19,8 @@
 # checkout still builds. See tests/RobustnessTests.cpp.
 
 # === curated regression vectors ===
+rani	রানি
+ranee	রানী
 # Transliteration conformance vectors for the Lekhoni core.
 #
 # Format: input<TAB>expected Bangla
