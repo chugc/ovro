@@ -35,6 +35,7 @@ import {
   Zap,
 } from 'lucide-react';
 import DictionaryView from './components/DictionaryView';
+import DownloadsView from './components/DownloadsView';
 import Keyboard from './components/Keyboard';
 import Logo from './components/Logo';
 import Modal from './components/Modal';
@@ -78,7 +79,7 @@ interface InstallPromptEvent extends Event {
 }
 
 type View = 'write' | 'practice' | 'guide' | 'dictionary';
-type ModalName = 'settings' | 'notes' | 'clear' | 'install' | 'shortcuts' | null;
+type ModalName = 'settings' | 'notes' | 'clear' | 'install' | 'shortcuts' | 'downloads' | null;
 
 const DEFAULT_SETTINGS: AppSettings = {
   theme: 'light',
@@ -986,15 +987,14 @@ function App() {
             <button className="icon-button header-icon" onClick={() => updateSettings({ theme: settings.theme === 'light' ? 'dark' : 'light' })} aria-label={`Use ${settings.theme === 'light' ? 'dark' : 'light'} theme`} title="Change theme">
               {settings.theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
             </button>
-            <a
+            <button
               className="button install-button"
-              href="https://github.com/chugc/ovro/releases/download/v1.2.2/Ovro-Setup-1.2.2-Windows-x64.exe"
-              target="_blank"
-              rel="noreferrer"
-              title="Download Ovro for Windows (v1.2.2)"
+              onClick={() => setModal('downloads')}
+              title="Download Ovro for Windows & Linux"
+              type="button"
             >
-              <HardDriveDownload size={16} /> <span>Download for PC</span>
-            </a>
+              <HardDriveDownload size={16} /> <span>Downloads</span>
+            </button>
             {!isInstalled && <button className="button install-button" onClick={handleInstall}><MonitorDown size={16} /> <span>Install app</span></button>}
             <button className="icon-button mobile-menu-button" onClick={() => setMobileMenu((previous) => !previous)} aria-label="Toggle navigation">{mobileMenu ? <X size={20} /> : <Menu size={20} />}</button>
           </div>
@@ -1062,6 +1062,11 @@ function App() {
         </Modal>
       )}
 
+      {modal === 'downloads' && (
+        <Modal title="Download Ovro" eyebrow="V1.2.2 RELEASES &amp; PWA" onClose={() => setModal(null)} className="settings-modal">
+          <DownloadsView isInstalled={isInstalled} onInstallPwa={handleInstall} />
+        </Modal>
+      )}
       {modal === 'shortcuts' && (
         <Modal title="Less clicking. More writing." eyebrow="KEYBOARD SHORTCUTS" onClose={() => setModal(null)} className="shortcuts-modal">
           <div className="all-shortcuts">
