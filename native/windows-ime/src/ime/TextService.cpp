@@ -6,6 +6,7 @@
 #include "WinText.h"
 
 #include "lekhoni/AvroLayoutEngine.h"
+#include "lekhoni/DirectBanglaLayout.h"
 #include "lekhoni/WordPrefix.h"
 
 #include <algorithm>
@@ -24,6 +25,8 @@ constexpr std::size_t kMaximumDictionaryBytes = 128U * 1024U * 1024U;
 // than the core dictionary.
 constexpr std::size_t kMaximumPhraseBytes = 4U * 1024U * 1024U;
 constexpr LONG kMaximumEditCharacters = 1'000'000;
+static_assert(CandidateWindow::kMaximumCandidates == bn::InputEngine::kMaximumCandidates,
+              "The engine and both candidate renderers must expose the same full list");
 
 bool isDown(int virtualKey) noexcept {
     return (GetKeyState(virtualKey) & 0x8000) != 0;
@@ -959,12 +962,38 @@ TextService::KeyDecision TextService::classify(WPARAM key, LPARAM parameter) con
         default:
             break;
         }
-        if (key >= '1' && key <= '9' && !isDown(VK_SHIFT) &&
-            static_cast<std::size_t>(key - '1') < candidateWindow_.count()) {
-            decision.action = KeyAction::CandidateSelect;
-            decision.candidateIndex = static_cast<std::size_t>(key - '1');
-            return decision;
+        if (key >= '1' && key <= '8' && !isDown(VK_SHIFT)) {
+            // Number keys are page-relative: 1 is always the first visible
+            // row, including after PageDown. Selection/commit still uses the
+            // absolute index so learning and TSF see the same word.
+            const std::size_t index = candidateWindow_.pageStart() +
+                                      static_cast<std::size_t>(key - '1');
+            if (index < candidateWindow_.count()) {
+                decision.action = KeyAction::CandidateSelect;
+                decision.candidateIndex = index;
+                return decision;
+            }
         }
+    }
+
+    if (key == VK_F12 && !isDown(VK_SHIFT) && !isDown(VK_CONTROL) && !isDown(VK_MENU)) {
+        // F12 cycles between Ovro Phonetic, Direct Bangla, and English modes.
+        decision.action = KeyAction::CycleMode;
+        return decision;
+    }
+
+    if (inputMode_ == InputMode::English) {
+        return decision;
+    }
+
+    if (inputMode_ == InputMode::DirectBangla) {
+        const wchar_t ch = characterFromKey(key, parameter);
+        if (ch >= 0x20 && ch <= 0x7E &&
+            !bn::mapDirectBanglaKey(static_cast<char>(ch)).empty()) {
+            decision.action = KeyAction::DirectBanglaInsert;
+            decision.character = ch;
+        }
+        return decision;
     }
 
     switch (key) {
@@ -1223,12 +1252,12 @@ HRESULT TextService::execute(const KeyDecision& decision, ITfContext* context, B
         *eaten = TRUE;
         return S_OK;
     case KeyAction::CandidatePagePrevious:
-        candidateWindow_.select(0);
+        candidateWindow_.selectPreviousPage();
         notifyCandidateUiSelection();
         *eaten = TRUE;
         return S_OK;
     case KeyAction::CandidatePageNext:
-        candidateWindow_.select(candidateWindow_.count() - 1);
+        candidateWindow_.selectNextPage();
         notifyCandidateUiSelection();
         *eaten = TRUE;
         return S_OK;
@@ -1247,6 +1276,42 @@ HRESULT TextService::execute(const KeyDecision& decision, ITfContext* context, B
         }
         *eaten = TRUE;
         return S_OK;
+    case KeyAction::CycleMode:
+        *eaten = TRUE;
+        if (banglaSuggestionActive_) {
+            (void)finishBanglaSuggestion({});
+        } else if (composing_) {
+            (void)finishComposition({}, false);
+        }
+        switch (inputMode_) {
+        case InputMode::OvroPhonetic:
+            inputMode_ = InputMode::DirectBangla;
+            break;
+        case InputMode::DirectBangla:
+            inputMode_ = InputMode::English;
+            break;
+        case InputMode::English:
+            inputMode_ = InputMode::OvroPhonetic;
+            break;
+        }
+        return S_OK;
+    case KeyAction::DirectBanglaInsert: {
+        const std::string_view mapped =
+            bn::mapDirectBanglaKey(static_cast<char>(decision.character));
+        if (mapped.empty()) {
+            *eaten = FALSE;
+            return S_OK;
+        }
+        ITfContext* resolved = nullptr;
+        if (FAILED(resolveContext(context, &resolved))) {
+            *eaten = FALSE;
+            return S_OK;
+        }
+        const HRESULT inserted = requestEdit(resolved, EditMode::Insert, toWide(mapped));
+        resolved->Release();
+        *eaten = SUCCEEDED(inserted) ? TRUE : FALSE;
+        return S_OK;
+    }
     case KeyAction::CommitAndForward:
         if (banglaSuggestionActive_) {
             clearBanglaSuggestions();
@@ -1495,7 +1560,7 @@ void TextService::setBanglaSuggestions(std::string prefix, ITfContext* context) 
         return;
     }
 
-    banglaCandidates_ = engine_.suggestBangla(normalized, 9);
+    banglaCandidates_ = engine_.suggestBangla(normalized, CandidateWindow::kMaximumCandidates);
     if (banglaCandidates_.size() < 2) {
         banglaCandidates_.clear();
         return;
@@ -1517,11 +1582,11 @@ void TextService::setBanglaSuggestions(std::string prefix, ITfContext* context) 
             continue;
         }
         display.push_back(std::move(text));
-        if (display.size() == 9) {
+        if (display.size() == CandidateWindow::kMaximumCandidates) {
             break;
         }
     }
-    candidateWindow_.setCandidates(std::move(display));
+    candidateWindow_.setCandidates(std::move(display), original);
     syncCandidateUi();
     adviseLayoutSink();
 }
@@ -1535,11 +1600,11 @@ void TextService::updateCandidates() {
             continue;
         }
         candidates.push_back(std::move(text));
-        if (candidates.size() == 9) {
+        if (candidates.size() == CandidateWindow::kMaximumCandidates) {
             break;
         }
     }
-    candidateWindow_.setCandidates(std::move(candidates));
+    candidateWindow_.setCandidates(std::move(candidates), toWide(engine_.rawInput()));
     if (candidateWindow_.count() < 2) {
         candidateWindow_.hide();
         endCandidateUi();

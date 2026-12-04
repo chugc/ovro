@@ -10,7 +10,7 @@ is listed as manual is manual for a specific reason, not by oversight.
 | Core unit tests | `LekhoniCoreTests.exe` | UTF-8, dictionary builder and image, transliteration rules, engine behaviour, backspace editing, phrase layer |
 | Robustness and fuzz | `LekhoniRobustnessTests.exe` | Binary format attacks, structural soundness, determinism, boundaries, concurrency, conformance vectors |
 | Dictionary audit | `LekhoniDictionaryAuditTests.exe` | The images this project actually ships, black-box through the public API |
-| IME COM smoke | `LekhoniIMESmokeTests.exe` | TSF interface negotiation, display attribute provider, text helpers |
+| IME COM smoke | `LekhoniIMESmokeTests.exe` | TSF interface negotiation, display attribute provider, text helpers, 24-word candidate paging and absolute selection |
 | End to end | `LekhoniEndToEndTests.exe` | Whole typing sessions: keystrokes, editing, commit, corrections, predictions, compatibility invariants |
 | Manual integration | [`TESTING.md`](TESTING.md) | Everything that needs a live TSF host |
 

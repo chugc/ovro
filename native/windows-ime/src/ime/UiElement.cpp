@@ -5,6 +5,9 @@
 
 #include <oleauto.h>
 
+#include <algorithm>
+#include <cstddef>
+
 namespace lekho::win {
 
 CandidateListUiElement::CandidateListUiElement(TextService* owner) : owner_(owner) {
@@ -146,21 +149,34 @@ HRESULT STDMETHODCALLTYPE CandidateListUiElement::GetString(UINT index, BSTR* te
     return *text != nullptr ? S_OK : E_OUTOFMEMORY;
 }
 
-// A single page holding the whole list; the system scrolls or paginates only
-// with more entries than Lekhoni ever offers.
+// Publish the same absolute page boundaries as the owned Win32 popup. TSF
+// selections remain absolute across pages, so choosing row 1 after PageDown
+// cannot accidentally commit a word from the first page.
 HRESULT STDMETHODCALLTYPE CandidateListUiElement::GetPageIndex(UINT* pages, UINT size,
                                                               UINT* pageCount) {
     if (pageCount == nullptr) {
         return E_POINTER;
     }
-    if (pages != nullptr && size >= 1) {
-        pages[0] = 0;
+    const std::size_t count = owner_ != nullptr ? owner_->candidateWindow_.count() : 0;
+    const std::size_t required = (std::max)(
+        std::size_t{1}, (count + CandidateWindow::kCandidatesPerPage - 1) /
+                            CandidateWindow::kCandidatesPerPage);
+    *pageCount = static_cast<UINT>(required);
+    if (pages == nullptr) {
+        return S_OK;
     }
-    *pageCount = 1;
+    if (size < required) {
+        return E_INVALIDARG;
+    }
+    for (std::size_t page = 0; page < required; ++page) {
+        pages[page] = static_cast<UINT>(page * CandidateWindow::kCandidatesPerPage);
+    }
     return S_OK;
 }
 
 HRESULT STDMETHODCALLTYPE CandidateListUiElement::SetPageIndex(UINT* pages, UINT pageCount) {
+    // Ovro owns a fixed eight-row page size. The host calls this with the same
+    // boundaries reported above; no mutable custom page table is necessary.
     (void)pages;
     (void)pageCount;
     return S_OK;
@@ -170,7 +186,7 @@ HRESULT STDMETHODCALLTYPE CandidateListUiElement::GetCurrentPage(UINT* page) {
     if (page == nullptr) {
         return E_POINTER;
     }
-    *page = 0;
+    *page = static_cast<UINT>(owner_ != nullptr ? owner_->candidateWindow_.pageStart() : 0);
     return S_OK;
 }
 

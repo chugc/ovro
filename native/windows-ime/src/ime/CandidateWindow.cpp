@@ -8,9 +8,72 @@
 namespace lekho::win {
 namespace {
 
-constexpr int kMaximumCandidates = 9;
-constexpr int kItemHeight = 29;
-constexpr int kHorizontalPadding = 22;
+constexpr int kMinimumWidth = 400;
+constexpr int kMaximumWidth = 620;
+constexpr int kHeaderHeight = 84;
+constexpr int kItemHeight = 38;
+constexpr int kFooterHeight = 54;
+constexpr int kCornerRadius = 18;
+
+constexpr COLORREF kBackground = RGB(251, 252, 255);
+constexpr COLORREF kBorder = RGB(216, 224, 236);
+constexpr COLORREF kText = RGB(22, 32, 51);
+constexpr COLORREF kMuted = RGB(100, 112, 132);
+constexpr COLORREF kAccent = RGB(39, 103, 210);
+constexpr COLORREF kAccentDark = RGB(25, 75, 157);
+constexpr COLORREF kAccentSoft = RGB(232, 240, 255);
+constexpr COLORREF kHover = RGB(241, 244, 249);
+constexpr COLORREF kDivider = RGB(229, 234, 242);
+
+HFONT createFont(int height, int weight, const wchar_t* family) noexcept {
+    return CreateFontW(-height, 0, 0, 0, weight, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
+                       OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY,
+                       DEFAULT_PITCH | FF_DONTCARE, family);
+}
+
+void roundedFill(HDC deviceContext, const RECT& rectangle, COLORREF color,
+                 int radius = 12) noexcept {
+    HBRUSH brush = CreateSolidBrush(color);
+    HPEN pen = CreatePen(PS_SOLID, 1, color);
+    if (brush == nullptr || pen == nullptr) {
+        if (brush != nullptr) {
+            DeleteObject(brush);
+        }
+        if (pen != nullptr) {
+            DeleteObject(pen);
+        }
+        return;
+    }
+    HGDIOBJ oldBrush = SelectObject(deviceContext, brush);
+    HGDIOBJ oldPen = SelectObject(deviceContext, pen);
+    RoundRect(deviceContext, rectangle.left, rectangle.top, rectangle.right,
+              rectangle.bottom, radius, radius);
+    SelectObject(deviceContext, oldBrush);
+    SelectObject(deviceContext, oldPen);
+    DeleteObject(brush);
+    DeleteObject(pen);
+}
+
+void solidFill(HDC deviceContext, const RECT& rectangle, COLORREF color) noexcept {
+    HBRUSH brush = CreateSolidBrush(color);
+    if (brush != nullptr) {
+        FillRect(deviceContext, &rectangle, brush);
+        DeleteObject(brush);
+    }
+}
+
+void drawLabel(HDC deviceContext, HFONT font, COLORREF color, const std::wstring& text,
+               RECT rectangle, UINT flags) noexcept {
+    if (font == nullptr) {
+        return;
+    }
+    HGDIOBJ oldFont = SelectObject(deviceContext, font);
+    SetTextColor(deviceContext, color);
+    SetBkMode(deviceContext, TRANSPARENT);
+    DrawTextW(deviceContext, text.c_str(), static_cast<int>(text.size()), &rectangle,
+              flags | DT_NOPREFIX);
+    SelectObject(deviceContext, oldFont);
+}
 
 } // namespace
 
@@ -30,7 +93,6 @@ bool CandidateWindow::create(HINSTANCE instance, SelectionCallback callback, HWN
     windowClass.lpfnWndProc = &CandidateWindow::windowProc;
     windowClass.hInstance = instance;
     windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-    windowClass.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
     windowClass.lpszClassName = kClassName;
 
     if (RegisterClassExW(&windowClass) == 0 && GetLastError() != ERROR_CLASS_ALREADY_EXISTS) {
@@ -43,24 +105,25 @@ bool CandidateWindow::create(HINSTANCE instance, SelectionCallback callback, HWN
     if (owner == nullptr) {
         owner = GetActiveWindow();
     }
-    // TOPMOST keeps the list visible above windows that sit in higher
-    // z-order bands; the window is hidden on every focus change, so it can
-    // never outlive the thread that showed it.
+    // TOPMOST keeps the list visible above windows that sit in higher z-order
+    // bands. Focus changes hide it, so the popup cannot outlive its document.
     window_ = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
-                              kClassName, L"Ovro", WS_POPUP, 0, 0, width_, height_,
+                              kClassName, L"Ovro Anywhere", WS_POPUP, 0, 0, width_, height_,
                               owner, nullptr, instance, this);
     if (window_ == nullptr) {
         return false;
     }
 
-    font_ = CreateFontW(-18, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
-                        OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY,
-                        DEFAULT_PITCH | FF_DONTCARE, nullptr);
-    if (font_ == nullptr) {
-        DestroyWindow(window_);
-        window_ = nullptr;
+    font_ = createFont(19, FW_NORMAL, L"Nirmala UI");
+    selectedFont_ = createFont(27, FW_SEMIBOLD, L"Nirmala UI");
+    smallFont_ = createFont(12, FW_NORMAL, L"Segoe UI");
+    boldFont_ = createFont(13, FW_SEMIBOLD, L"Segoe UI");
+    if (font_ == nullptr || selectedFont_ == nullptr || smallFont_ == nullptr ||
+        boldFont_ == nullptr) {
+        destroy();
         return false;
     }
+    updateSize();
     return true;
 }
 
@@ -69,21 +132,29 @@ void CandidateWindow::destroy() noexcept {
         DestroyWindow(window_);
         window_ = nullptr;
     }
-    if (font_ != nullptr) {
-        DeleteObject(font_);
-        font_ = nullptr;
+    for (HFONT* font : {&font_, &selectedFont_, &smallFont_, &boldFont_}) {
+        if (*font != nullptr) {
+            DeleteObject(*font);
+            *font = nullptr;
+        }
     }
     candidates_.clear();
+    composition_.clear();
     selectedIndex_ = 0;
+    hoveredIndex_ = kNoIndex;
     visible_ = false;
+    trackingMouse_ = false;
 }
 
-void CandidateWindow::setCandidates(std::vector<std::wstring> candidates) {
+void CandidateWindow::setCandidates(std::vector<std::wstring> candidates,
+                                    std::wstring composition) {
     if (candidates.size() > kMaximumCandidates) {
         candidates.resize(kMaximumCandidates);
     }
     candidates_ = std::move(candidates);
+    composition_ = std::move(composition);
     selectedIndex_ = 0;
+    hoveredIndex_ = kNoIndex;
     if (candidates_.empty()) {
         hide();
     } else {
@@ -94,7 +165,9 @@ void CandidateWindow::setCandidates(std::vector<std::wstring> candidates) {
 
 void CandidateWindow::clear() noexcept {
     candidates_.clear();
+    composition_.clear();
     selectedIndex_ = 0;
+    hoveredIndex_ = kNoIndex;
     hide();
 }
 
@@ -108,22 +181,22 @@ void CandidateWindow::show(int x, int y) {
     int monitorTop = 0;
     int monitorRight = GetSystemMetrics(SM_CXSCREEN);
     int monitorBottom = GetSystemMetrics(SM_CYSCREEN);
-    // Clamp against the monitor the anchor point lives on, not the one the
-    // window was last shown on; the two differ across a monitor change.
+    // Use the work area of the anchor's monitor, so the popup never opens
+    // below the taskbar or onto a different display.
     const POINT anchorPoint{x, y};
     HMONITOR monitor = MonitorFromPoint(anchorPoint, MONITOR_DEFAULTTONEAREST);
     MONITORINFO monitorInfo{sizeof(monitorInfo)};
     if (monitor != nullptr && GetMonitorInfoW(monitor, &monitorInfo)) {
-        monitorLeft = monitorInfo.rcMonitor.left;
-        monitorTop = monitorInfo.rcMonitor.top;
-        monitorRight = monitorInfo.rcMonitor.right;
-        monitorBottom = monitorInfo.rcMonitor.bottom;
+        monitorLeft = monitorInfo.rcWork.left;
+        monitorTop = monitorInfo.rcWork.top;
+        monitorRight = monitorInfo.rcWork.right;
+        monitorBottom = monitorInfo.rcWork.bottom;
     }
 
     int left = x;
     int top = y;
     if (left + width_ > monitorRight - 8) {
-        left = (std::max)(monitorLeft, x - width_);
+        left = (std::max)(monitorLeft, monitorRight - width_ - 8);
     }
     if (top + height_ > monitorBottom - 8) {
         top = (std::max)(monitorTop, y - height_ - kItemHeight);
@@ -141,27 +214,61 @@ void CandidateWindow::hide() noexcept {
         ShowWindow(window_, SW_HIDE);
     }
     visible_ = false;
+    hoveredIndex_ = kNoIndex;
+    trackingMouse_ = false;
 }
 
 void CandidateWindow::selectNext() noexcept {
     if (!candidates_.empty()) {
-        selectedIndex_ = (selectedIndex_ + 1) % candidates_.size();
-        invalidate();
+        select((selectedIndex_ + 1) % candidates_.size());
     }
 }
 
 void CandidateWindow::selectPrevious() noexcept {
     if (!candidates_.empty()) {
-        selectedIndex_ = (selectedIndex_ + candidates_.size() - 1) % candidates_.size();
-        invalidate();
+        select((selectedIndex_ + candidates_.size() - 1) % candidates_.size());
+    }
+}
+
+void CandidateWindow::selectNextPage() noexcept {
+    const std::size_t next = pageStart() + kCandidatesPerPage;
+    if (next < candidates_.size()) {
+        select(next);
+    }
+}
+
+void CandidateWindow::selectPreviousPage() noexcept {
+    const std::size_t page = currentPage();
+    if (page > 0) {
+        select((page - 1) * kCandidatesPerPage);
     }
 }
 
 void CandidateWindow::select(std::size_t index) noexcept {
-    if (index < candidates_.size()) {
-        selectedIndex_ = index;
-        invalidate();
+    if (index >= candidates_.size() || index == selectedIndex_) {
+        return;
     }
+    const std::size_t oldPage = currentPage();
+    selectedIndex_ = index;
+    hoveredIndex_ = kNoIndex;
+    if (oldPage != currentPage()) {
+        updateSize();
+    }
+    invalidate();
+}
+
+std::size_t CandidateWindow::pageStart() const noexcept {
+    return candidates_.empty() ? 0 : currentPage() * kCandidatesPerPage;
+}
+
+std::size_t CandidateWindow::pageCount() const noexcept {
+    return candidates_.empty()
+               ? 0
+               : (candidates_.size() + kCandidatesPerPage - 1) / kCandidatesPerPage;
+}
+
+std::size_t CandidateWindow::currentPage() const noexcept {
+    return candidates_.empty() ? 0 : selectedIndex_ / kCandidatesPerPage;
 }
 
 const std::wstring& CandidateWindow::selected() const noexcept {
@@ -181,20 +288,47 @@ void CandidateWindow::invalidate() noexcept {
 }
 
 void CandidateWindow::updateSize() {
-    int maximumWidth = 110;
+    int maximumWidth = 0;
     HDC deviceContext = GetDC(window_);
-    HGDIOBJ oldFont = SelectObject(deviceContext, font_);
-    for (const auto& candidate : candidates_) {
-        SIZE extent{};
-        GetTextExtentPoint32W(deviceContext, candidate.c_str(), static_cast<int>(candidate.size()),
-                              &extent);
-        maximumWidth = (std::max)(maximumWidth, static_cast<int>(extent.cx));
+    if (deviceContext != nullptr) {
+        const auto measure = [&](const std::wstring& text, HFONT font) {
+            if (text.empty() || font == nullptr) {
+                return 0;
+            }
+            HGDIOBJ oldFont = SelectObject(deviceContext, font);
+            SIZE extent{};
+            GetTextExtentPoint32W(deviceContext, text.c_str(), static_cast<int>(text.size()),
+                                  &extent);
+            SelectObject(deviceContext, oldFont);
+            return static_cast<int>(extent.cx);
+        };
+        for (const auto& candidate : candidates_) {
+            maximumWidth = (std::max)(maximumWidth, measure(candidate, font_) + 104);
+        }
+        maximumWidth = (std::max)(maximumWidth, measure(selected(), selectedFont_) + 44);
+        maximumWidth = (std::max)(maximumWidth, measure(composition_, smallFont_) + 160);
+        ReleaseDC(window_, deviceContext);
     }
-    SelectObject(deviceContext, oldFont);
-    ReleaseDC(window_, deviceContext);
 
-    width_ = maximumWidth + kHorizontalPadding;
-    height_ = static_cast<int>(candidates_.size()) * kItemHeight + 8;
+    width_ = (std::max)(kMinimumWidth, (std::min)(kMaximumWidth, maximumWidth));
+    const std::size_t visibleItems =
+        (std::min)(kCandidatesPerPage, candidates_.size() - pageStart());
+    height_ = kHeaderHeight + static_cast<int>(visibleItems) * kItemHeight + kFooterHeight;
+
+    if (window_ != nullptr) {
+        if (visible_) {
+            SetWindowPos(window_, nullptr, 0, 0, width_, height_,
+                         SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+        }
+        HRGN region = CreateRoundRectRgn(0, 0, width_ + 1, height_ + 1,
+                                         kCornerRadius, kCornerRadius);
+        if (region != nullptr) {
+            // On success the window owns the region and deletes it itself.
+            if (SetWindowRgn(window_, region, TRUE) == 0) {
+                DeleteObject(region);
+            }
+        }
+    }
 }
 
 void CandidateWindow::paint(HWND window) {
@@ -203,37 +337,106 @@ void CandidateWindow::paint(HWND window) {
     RECT client{};
     GetClientRect(window, &client);
 
-    HBRUSH background = CreateSolidBrush(RGB(250, 250, 250));
-    FillRect(deviceContext, &client, background);
-    DeleteObject(background);
-
-    HPEN border = CreatePen(PS_SOLID, 1, RGB(205, 210, 218));
-    HGDIOBJ oldPen = SelectObject(deviceContext, border);
-    HGDIOBJ oldBrush = SelectObject(deviceContext, GetStockObject(NULL_BRUSH));
-    Rectangle(deviceContext, client.left, client.top, client.right, client.bottom);
-    SelectObject(deviceContext, oldPen);
-    SelectObject(deviceContext, oldBrush);
-    DeleteObject(border);
-
-    HGDIOBJ oldFont = SelectObject(deviceContext, font_);
-    SetBkMode(deviceContext, TRANSPARENT);
-    int top = 4;
-    for (std::size_t index = 0; index < candidates_.size(); ++index) {
-        RECT item{4, top, client.right - 4, top + kItemHeight};
-        const bool active = index == selectedIndex_;
-        if (active) {
-            HBRUSH selection = CreateSolidBrush(RGB(33, 93, 153));
-            FillRect(deviceContext, &item, selection);
-            DeleteObject(selection);
-        }
-        SetTextColor(deviceContext, active ? RGB(255, 255, 255) : RGB(28, 31, 36));
-        RECT text{item.left + 7, item.top, item.right - 5, item.bottom};
-        DrawTextW(deviceContext, candidates_[index].c_str(), -1, &text,
-                  DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
-        top += kItemHeight;
+    HBRUSH background = CreateSolidBrush(kBackground);
+    HPEN border = CreatePen(PS_SOLID, 1, kBorder);
+    if (background != nullptr && border != nullptr) {
+        HGDIOBJ oldBrush = SelectObject(deviceContext, background);
+        HGDIOBJ oldPen = SelectObject(deviceContext, border);
+        RoundRect(deviceContext, client.left, client.top, client.right, client.bottom,
+                  kCornerRadius, kCornerRadius);
+        SelectObject(deviceContext, oldBrush);
+        SelectObject(deviceContext, oldPen);
+    } else {
+        solidFill(deviceContext, client, kBackground);
     }
-    SelectObject(deviceContext, oldFont);
+    if (background != nullptr) {
+        DeleteObject(background);
+    }
+    if (border != nullptr) {
+        DeleteObject(border);
+    }
+
+    // Compact brand line, then the exact word F12/Space/Enter will commit.
+    drawLabel(deviceContext, boldFont_, kAccent, L"OVRO",
+              RECT{18, 11, 62, 30}, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
+    drawLabel(deviceContext, smallFont_, kMuted, L"ANYWHERE",
+              RECT{60, 11, 140, 30}, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
+    drawLabel(deviceContext, smallFont_, kMuted, composition_,
+              RECT{145, 10, client.right - 18, 31},
+              DT_RIGHT | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
+    drawLabel(deviceContext, selectedFont_, kText, selected(),
+              RECT{18, 32, client.right - 18, 75},
+              DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
+
+    solidFill(deviceContext, RECT{12, 78, client.right - 12, 79}, kDivider);
+
+    const std::size_t first = pageStart();
+    const std::size_t visibleItems =
+        (std::min)(kCandidatesPerPage, candidates_.size() - first);
+    for (std::size_t row = 0; row < visibleItems; ++row) {
+        const std::size_t index = first + row;
+        const int top = kHeaderHeight + static_cast<int>(row) * kItemHeight;
+        const bool active = index == selectedIndex_;
+        const bool hovered = index == hoveredIndex_;
+        RECT item{8, top + 1, client.right - 8, top + kItemHeight - 1};
+        if (active) {
+            roundedFill(deviceContext, item, kAccentSoft);
+            solidFill(deviceContext, RECT{8, top + 9, 11, top + 29}, kAccent);
+        } else if (hovered) {
+            roundedFill(deviceContext, item, kHover);
+        }
+
+        const std::wstring number = std::to_wstring(row + 1);
+        RECT numberBadge{17, top + 8, 41, top + 31};
+        if (active) {
+            roundedFill(deviceContext, numberBadge, kAccent, 10);
+        }
+        drawLabel(deviceContext, smallFont_, active ? RGB(255, 255, 255) : kMuted, number,
+                  numberBadge, DT_CENTER | DT_SINGLELINE | DT_VCENTER);
+        drawLabel(deviceContext, font_, active ? kAccentDark : kText, candidates_[index],
+                  RECT{53, top, client.right - 16, top + kItemHeight},
+                  DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
+    }
+
+    const int footerTop = height_ - kFooterHeight;
+    solidFill(deviceContext, RECT{12, footerTop, client.right - 12, footerTop + 1}, kDivider);
+    const std::size_t last = first + visibleItems;
+    const std::wstring pageText = L"PAGE " + std::to_wstring(currentPage() + 1) + L" / " +
+                                  std::to_wstring(pageCount()) + L"   " +
+                                  std::to_wstring(first + 1) + L"-" +
+                                  std::to_wstring(last) + L" / " +
+                                  std::to_wstring(candidates_.size());
+    drawLabel(deviceContext, smallFont_, kMuted, pageText,
+              RECT{17, footerTop + 8, 185, footerTop + 42},
+              DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
+
+    const bool hasNextPage = currentPage() + 1 < pageCount();
+    drawLabel(deviceContext, smallFont_, kMuted,
+              hasNextPage ? L"PgDn  More" : L"PgUp  Back",
+              RECT{175, footerTop + 8, client.right - 116, footerTop + 42},
+              DT_CENTER | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
+
+    RECT commitButton{client.right - 110, footerTop + 9, client.right - 13, footerTop + 39};
+    roundedFill(deviceContext, commitButton, kAccent, 11);
+    drawLabel(deviceContext, boldFont_, RGB(255, 255, 255), L"F12  Mode", commitButton,
+              DT_CENTER | DT_SINGLELINE | DT_VCENTER);
+
     EndPaint(window, &paint);
+}
+
+void CandidateWindow::updateHover(int y) {
+    std::size_t index = kNoIndex;
+    if (y >= kHeaderHeight && y < height_ - kFooterHeight) {
+        const std::size_t row = static_cast<std::size_t>(y - kHeaderHeight) / kItemHeight;
+        const std::size_t candidate = pageStart() + row;
+        if (row < kCandidatesPerPage && candidate < candidates_.size()) {
+            index = candidate;
+        }
+    }
+    if (hoveredIndex_ != index) {
+        hoveredIndex_ = index;
+        invalidate();
+    }
 }
 
 LRESULT CALLBACK CandidateWindow::windowProc(HWND window, UINT message, WPARAM wParam,
@@ -262,11 +465,25 @@ LRESULT CandidateWindow::handleMessage(HWND window, UINT message, WPARAM wParam,
         return 1;
     case WM_MOUSEACTIVATE:
         return MA_NOACTIVATE;
+    case WM_MOUSEMOVE: {
+        if (!trackingMouse_) {
+            TRACKMOUSEEVENT tracking{sizeof(tracking), TME_LEAVE, window, 0};
+            trackingMouse_ = TrackMouseEvent(&tracking) != FALSE;
+        }
+        updateHover(GET_Y_LPARAM(lParam));
+        return 0;
+    }
+    case WM_MOUSELEAVE:
+        trackingMouse_ = false;
+        hoveredIndex_ = kNoIndex;
+        invalidate();
+        return 0;
     case WM_LBUTTONUP: {
         const auto y = GET_Y_LPARAM(lParam);
-        if (y >= 4 && y < height_) {
-            const std::size_t index = static_cast<std::size_t>((y - 4) / kItemHeight);
-            if (index < candidates_.size()) {
+        if (y >= kHeaderHeight && y < height_ - kFooterHeight) {
+            const std::size_t row = static_cast<std::size_t>(y - kHeaderHeight) / kItemHeight;
+            const std::size_t index = pageStart() + row;
+            if (row < kCandidatesPerPage && index < candidates_.size()) {
                 select(index);
                 if (callback_) {
                     try {
@@ -283,6 +500,7 @@ LRESULT CandidateWindow::handleMessage(HWND window, UINT message, WPARAM wParam,
         SetWindowLongPtrW(window, GWLP_USERDATA, 0);
         window_ = nullptr;
         visible_ = false;
+        trackingMouse_ = false;
         return 0;
     default:
         return DefWindowProcW(window, message, wParam, lParam);

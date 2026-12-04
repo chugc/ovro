@@ -149,6 +149,13 @@ void testTypedSentences(const char* dictionaryPath, const char* phrasePath) {
     session.clearText();
     session.typeAndCommit("jiboner");
     expectEqual(session.text(), "জীবনের", "a phrase wins the commit inside a sentence");
+
+    session.clearText();
+    session.typeAndCommit("rani");
+    expectEqual(session.text(), "রানি", "the shipped rani correction wins the main commit");
+    session.clearText();
+    session.typeAndCommit("ranee");
+    expectEqual(session.text(), "রানি", "the explicit ranee variant resolves to রানি");
 }
 
 void testEditingDuringSession(const char* dictionaryPath, const char* phrasePath) {
@@ -276,7 +283,8 @@ void testPredictionsReachTheUser(const char* dictionaryPath, const char* phraseP
     expect(sawPrediction,
            "typing after a committed word offers its stored predictions, got " +
                std::to_string(candidates.size()) + " candidates");
-    expect(candidates.size() <= 9, "predictions do not push the list past nine");
+    expect(candidates.size() <= lekho::bn::InputEngine::kMaximumCandidates,
+           "predictions do not push the list past 24");
 
     // The prediction must not be offered when there is no context word, which
     // is the first word of a sentence.
@@ -301,7 +309,8 @@ void testLongAndHostileInput(const char* dictionaryPath, const char* phrasePath)
     session.type(longWord);
     expect(lekho::bn::isValidUtf8(session.engine().directOutput()),
            "a 500 character run still produces valid UTF-8");
-    expect(session.engine().candidates().size() <= 9, "a long run still caps the list at nine");
+    expect(session.engine().candidates().size() <= lekho::bn::InputEngine::kMaximumCandidates,
+           "a long run still caps the list at 24");
     session.commit();
 
     // Punctuation, digits, and symbols interleaved with letters.
@@ -368,7 +377,8 @@ void testCompatibilityInvariants(const char* dictionaryPath, const char* phraseP
     }
     expectEqual(bare.directOutput(), "বাংলা",
                 "phonetic typing works with no dictionary loaded");
-    expect(bare.candidates().size() <= 9, "a bare engine still caps the candidate list");
+    expect(bare.candidates().size() <= lekho::bn::InputEngine::kMaximumCandidates,
+           "a bare engine still caps the candidate list");
 }
 
 void testRetestStability(const char* dictionaryPath, const char* phrasePath) {

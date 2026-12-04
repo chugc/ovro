@@ -79,8 +79,16 @@ private:
         CandidatePagePrevious,
         CandidatePageNext,
         CandidateSelect,
+        CycleMode,
+        DirectBanglaInsert,
         CommitAndForward,
         BanglaSuggest,
+    };
+
+    enum class InputMode {
+        OvroPhonetic,
+        DirectBangla,
+        English
     };
 
     enum class EditMode {
@@ -168,6 +176,7 @@ private:
     bool focusSinkAdvised_ = false;
     bool threadMgrSinkAdvised_ = false;
     bool active_ = false;
+    InputMode inputMode_ = InputMode::OvroPhonetic;
     bool composing_ = false;
     bool threadFocused_ = true;
     bool pendingDecisionValid_ = false;

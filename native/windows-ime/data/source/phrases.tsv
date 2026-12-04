@@ -34,6 +34,12 @@ ghora	ঘোড়া	15000
 biral	বীরল	10000
 bhala	ভালা	10000
 
+# Keep the common queen spelling ahead of malformed or noisy corpus entries.
+# The alternate Banglish spelling is explicit rather than a broad fuzzy rule,
+# so unrelated words such as nib/niw are never rewritten to রানি.
+rani	রানি	24000
+ranee	রানি	20000
+
 # Words where a general rule would be wrong, or where a core dictionary key
 # disagrees with the spelling this project ships.
 #

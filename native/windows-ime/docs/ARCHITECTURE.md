@@ -79,7 +79,7 @@ For a Latin phonetic composition:
 7. If there is no prefix hit, try a bounded one- or two-edit phonetic correction.
 8. Add the local prediction hints attached to the previously committed word.
 9. Keep the direct/canonical conversion first unless a user selection has already been made.
-10. Limit the UI to the first nine results.
+10. Keep up to 24 deterministic results. Both renderers use absolute selection indices and eight-row pages, so PageDown adds variety without randomizing the main word.
 
 For an already committed Bangla word, normalize only the current word at the caret and perform a Unicode-code-point prefix lookup. No locale-dependent operations are allowed because Windows does not provide a Bangla collation locale by default.
 

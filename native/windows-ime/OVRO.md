@@ -19,7 +19,7 @@ After installation, press **Win+Space** and choose **Ovro Bangla Phonetic**. If 
 - `Dhaka` → `ঢাকা`
 - `swopno` → `স্বপ্ন`
 
-Use **Down/Up** or **Tab/Shift+Tab** to move through candidates, **1–9** to select, **Space/Enter** to commit, **Backspace** to edit, and **Esc** to cancel the active composition. See `LEKHONI-README.md` for the upstream engine's complete controls and technical documentation.
+The candidate card offers up to **24 deterministic suggestions**, eight per page. Use **Down/Up** or **Tab/Shift+Tab** to move through candidates, **PageDown/PageUp** for more choices, and **1–8** to commit a visible row. **F12** commits the main/selected word without adding a space or line break; **Space/Enter** retain their usual behavior. Use **Backspace** to edit, **Ctrl+Backspace** to clear the word, and **Esc** to cancel the active composition. See `LEKHONI-README.md` for the upstream engine's complete controls and technical documentation.
 
 ## Privacy and size
 

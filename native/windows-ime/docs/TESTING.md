@@ -27,14 +27,16 @@ the same layout, so run the steps below against each path once.
 3. Type `dhaka`; confirm the preferred dictionary spelling `ঢাকা` is shown and committed.
 4. Type `bangaldesh`; confirm the typo candidate `বাংলাদেশ` is offered.
 5. Type `sonar`; confirm the composing text is `সোনার`, and that `mone` stays `মনে`, `kemon` stays `কেমন`, and `sonta` stays `সন্টা`.
-6. Type a phrase from `data\source\phrases.tsv` such as `jiboner`; confirm `জীবনের` commits.
+6. Type a phrase from `data\source\phrases.tsv` such as `jiboner`; confirm `জীবনের` commits. Type `rani` and `ranee`; both main results must be `রানি`, never `নি্ব`.
 7. Type `valobasi` and confirm the phrase gives `ভালোবাসি`, then type `valObasI` and confirm the capital bypasses the phrase and gives `ভালোবাসী`.
 8. Confirm the aspirate and conjunct keys: `chhobi` is `ছবি`, `ch` is `ছ`, `c` is `চ`, `ss` is `ষ`, `kkh` is `ক্খ`, `kk` is `ক্ক`, and `kt` is `ক্ত`.
 9. Confirm the anusvara only closes a syllable: `bangla` is `বাংলা` and `bangladesh` is `বাংলাদেশ`, but `nga` is `ঙা` and `ng` alone is `ং`.
 10. Confirm the active word has a subtle dotted underline where the host supports TSF display attributes; confirm it is removed on `Space`/`Enter`.
-11. Use `Down`/`Up`, `Tab`/`Shift+Tab`, digits `1`–`9`, `Space`, `Enter`, `Esc`, and `Backspace`.
-12. Switch between two text fields while composing; the old composition must not be written into the new field.
-13. Test Caps Lock, Shift, rapid key repeat, Ctrl/Alt shortcuts, and an unmodified non-text key.
+11. Use `Down`/`Up`, `Tab`/`Shift+Tab`, digits `1`–`8`, `Space`, `Enter`, `Esc`, and `Backspace`.
+12. On a prefix with more than eight candidates, press `PageDown`: rows 1–8 must show candidates 9–16, with the page indicator updated. Number `1` must commit candidate 9, not candidate 1. Press `PageUp` and confirm the first page returns. Repeat on the final partial page.
+13. Type `rani` and press `F12`: `রানি` must commit with no trailing space/newline. Select a different row with an arrow and press `F12`; exactly that selected word must commit. With no active composition, F12 must pass through to the application.
+14. Switch between two text fields while composing; the old composition must not be written into the new field.
+15. Test Caps Lock, Shift, rapid key repeat, Ctrl/Alt shortcuts, and an unmodified non-text key.
 
 ## Backspace editing
 
@@ -52,7 +54,7 @@ the same layout, so run the steps below against each path once.
 
 1. Place existing Bangla text such as `বাংলা` at the caret.
 2. Press `Ctrl+Space`.
-3. Confirm the candidate window appears and `1`–`9`, arrows, `Space`, `Enter`, `Esc`, and mouse selection work.
+3. Confirm the candidate window appears and `1`–`8`, arrows, PageUp/PageDown, `F12`, `Space`, `Enter`, `Esc`, and mouse selection work.
 4. Press the shortcut again after moving the caret; no stale range may be replaced.
 5. Commit `bangla`, then begin another phonetic word and confirm the local hint list is available without any network access.
 

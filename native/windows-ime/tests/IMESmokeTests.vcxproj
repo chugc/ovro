@@ -37,7 +37,7 @@
       <AdditionalIncludeDirectories>$(LekhoniRoot)src\ime;$(LekhoniRoot)src\core\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32_LEAN_AND_MEAN;NOMINMAX;UNICODE;_UNICODE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
-    <Link><SubSystem>Console</SubSystem><AdditionalDependencies>ole32.lib;oleaut32.lib;uuid.lib;%(AdditionalDependencies)</AdditionalDependencies></Link>
+    <Link><SubSystem>Console</SubSystem><AdditionalDependencies>ole32.lib;oleaut32.lib;uuid.lib;user32.lib;gdi32.lib;%(AdditionalDependencies)</AdditionalDependencies></Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
     <ClCompile><Optimization>Disabled</Optimization><RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary><BasicRuntimeChecks>Default</BasicRuntimeChecks></ClCompile>
@@ -49,9 +49,10 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="IMESmokeTests.cpp" />
-    <!-- Compiled directly (not loaded from the DLL) so the text helpers can be
-         unit tested. WinText.cpp is self-contained and needs no COM state. -->
+    <!-- Compiled directly (not loaded from the DLL) so the text helpers and
+         candidate paging can be unit tested without an active TSF document. -->
     <ClCompile Include="$(LekhoniRoot)src\ime\WinText.cpp" />
+    <ClCompile Include="$(LekhoniRoot)src\ime\CandidateWindow.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\src\core\LekhoniCore.vcxproj">
