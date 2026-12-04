@@ -986,6 +986,15 @@ function App() {
             <button className="icon-button header-icon" onClick={() => updateSettings({ theme: settings.theme === 'light' ? 'dark' : 'light' })} aria-label={`Use ${settings.theme === 'light' ? 'dark' : 'light'} theme`} title="Change theme">
               {settings.theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
             </button>
+            <a
+              className="button install-button"
+              href="https://github.com/chugc/ovro/releases/download/v1.2.2/Ovro-Anywhere-Setup-1.2.2-Windows-x64.exe"
+              target="_blank"
+              rel="noreferrer"
+              title="Download Ovro Anywhere for Windows (v1.2.2)"
+            >
+              <HardDriveDownload size={16} /> <span>Download Keyboard</span>
+            </a>
             {!isInstalled && <button className="button install-button" onClick={handleInstall}><MonitorDown size={16} /> <span>Install app</span></button>}
             <button className="icon-button mobile-menu-button" onClick={() => setMobileMenu((previous) => !previous)} aria-label="Toggle navigation">{mobileMenu ? <X size={20} /> : <Menu size={20} />}</button>
           </div>
