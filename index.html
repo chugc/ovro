@@ -4,13 +4,51 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#6c5ce7" />
-    <meta name="description" content="Ovro is a simple, modern Bangla phonetic keyboard. Type in English and write beautiful Bangla instantly." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Ovro" />
+    <meta
+      name="description"
+      content="Ovro is a fast, modern Bangla phonetic &amp; physical keyboard. Type Bangla online in your browser or download Ovro Anywhere for Windows."
+    />
+    <link rel="canonical" href="https://ovro.chugc.workers.dev/" />
+
+    <!-- Open Graph / Social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ovro" />
+    <meta property="og:url" content="https://ovro.chugc.workers.dev/" />
+    <meta property="og:title" content="Ovro — Bangla typing, made simple" />
+    <meta
+      property="og:description"
+      content="Type Bangla phonetically online or download Ovro Anywhere for Windows (with Ovro Phonetic, Direct Bangla, and English modes)."
+    />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ovro — Bangla typing, made simple" />
+    <meta
+      name="twitter:description"
+      content="Type Bangla phonetically online or download Ovro Anywhere for Windows."
+    />
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>Ovro — Bangla typing, made simple</title>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main style="font-family: system-ui, sans-serif; max-width: 640px; margin: 3rem auto; padding: 0 1rem; line-height: 1.6;">
+        <h1>Ovro — Bangla typing, made simple</h1>
+        <p>Enable JavaScript to use the online Bangla phonetic editor, or download the native Windows keyboard:</p>
+        <p>
+          <a href="https://github.com/chugc/ovro/releases/download/v1.2.2/Ovro-Anywhere-Setup-1.2.2-Windows-x64.exe">
+            Download Ovro Anywhere for Windows (v1.2.2)
+          </a>
+          &middot;
+          <a href="https://github.com/chugc/ovro/releases/tag/v1.2.2">All Releases</a>
+        </p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

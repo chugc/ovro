@@ -361,6 +361,7 @@ textarea:focus-visible,
   color: var(--text-soft);
   border-color: var(--border);
   background: var(--surface-soft);
+  text-decoration: none;
 }
 
 .install-button:hover {
