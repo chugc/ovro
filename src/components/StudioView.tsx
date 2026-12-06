@@ -22,9 +22,31 @@ const STICKER_THEMES: StickerTheme[] = [
   { id: 'emerald', name: 'Emerald', bg1: '#00b894', bg2: '#00cec9', text: '#ffffff', accent: '#dff9fb' },
   { id: 'midnight', name: 'Midnight', bg1: '#1e272e', bg2: '#485460', text: '#ffffff', accent: '#00d2d3' },
   { id: 'rose', name: 'Rose', bg1: '#e84393', bg2: '#fd79a8', text: '#ffffff', accent: '#fff0f6' },
+  { id: 'ocean', name: 'Ocean', bg1: '#0984e3', bg2: '#74b9ff', text: '#ffffff', accent: '#dfe6e9' },
+  { id: 'gold', name: 'Gold', bg1: '#f39c12', bg2: '#f1c40f', text: '#1e272e', accent: '#ffffff' },
+  { id: 'cyber', name: 'Cyber', bg1: '#0f0c29', bg2: '#302b63', text: '#00ffcc', accent: '#ff007f' },
 ];
 
-type AnimationType = 'pulse' | 'bounce' | 'rainbow' | 'glow';
+type StickerShape = 'card' | 'pill' | 'bubble' | 'neon' | 'stamp' | 'sparkle';
+type AnimationType = 'pulse' | 'bounce' | 'rainbow' | 'glow' | 'wave' | 'zoom';
+
+const STICKER_SHAPES: { id: StickerShape; name: string }[] = [
+  { id: 'card', name: 'Card' },
+  { id: 'pill', name: 'Pill' },
+  { id: 'bubble', name: 'Bubble' },
+  { id: 'neon', name: 'Neon' },
+  { id: 'stamp', name: 'Stamp' },
+  { id: 'sparkle', name: 'Sparkle' },
+];
+
+const ANIMATIONS: { id: AnimationType; name: string }[] = [
+  { id: 'pulse', name: 'Pulse' },
+  { id: 'bounce', name: 'Bounce' },
+  { id: 'rainbow', name: 'Rainbow' },
+  { id: 'glow', name: 'Glow' },
+  { id: 'wave', name: 'Wave' },
+  { id: 'zoom', name: 'Zoom' },
+];
 
 function drawStickerFrame(
   ctx: CanvasRenderingContext2D,
@@ -32,14 +54,12 @@ function drawStickerFrame(
   height: number,
   text: string,
   theme: StickerTheme,
+  shape: StickerShape,
   anim: AnimationType,
   t: number, // 0..1
 ) {
   ctx.clearRect(0, 0, width, height);
 
-  // Background rounded card
-  const pad = 16;
-  const r = 28;
   const grad = ctx.createLinearGradient(0, 0, width, height);
   if (anim === 'rainbow') {
     const hue = Math.round(t * 360);
@@ -51,31 +71,91 @@ function drawStickerFrame(
   }
 
   ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(pad, pad, width - pad * 2, height - pad * 2, r);
-  ctx.fillStyle = grad;
-  ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-  ctx.stroke();
+  if (shape === 'card') {
+    ctx.beginPath();
+    ctx.roundRect(16, 16, width - 32, height - 32, 28);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.stroke();
+  } else if (shape === 'pill') {
+    ctx.beginPath();
+    ctx.roundRect(14, 28, width - 28, height - 56, 72);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+    ctx.stroke();
+  } else if (shape === 'bubble') {
+    ctx.beginPath();
+    ctx.roundRect(16, 14, width - 32, height - 48, 28);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    // Speech bubble tail
+    ctx.beginPath();
+    ctx.moveTo(74, height - 34);
+    ctx.lineTo(54, height - 10);
+    ctx.lineTo(106, height - 34);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+  } else if (shape === 'neon') {
+    ctx.beginPath();
+    ctx.roundRect(18, 18, width - 36, height - 36, 22);
+    ctx.fillStyle = '#0d0f1a';
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.shadowColor = theme.accent;
+    ctx.shadowBlur = 18;
+    ctx.strokeStyle = theme.accent;
+    ctx.stroke();
+  } else if (shape === 'stamp') {
+    ctx.beginPath();
+    ctx.roundRect(16, 16, width - 32, height - 32, 18);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.setLineDash([10, 7]);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.strokeRect(26, 26, width - 52, height - 52);
+  } else if (shape === 'sparkle') {
+    ctx.beginPath();
+    ctx.roundRect(16, 16, width - 32, height - 32, 32);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.font = '24px system-ui, sans-serif';
+    ctx.fillStyle = theme.accent;
+    ctx.fillText('✦', 34, 48);
+    ctx.fillText('✦', width - 54, height - 30);
+    ctx.fillText('✨', width - 58, 48);
+    ctx.fillText('✨', 32, height - 30);
+  }
   ctx.restore();
 
   // Animation transforms
   const angle = t * Math.PI * 2;
   let scale = 1;
   let offsetY = 0;
+  let rotate = 0;
   let shadowBlur = 0;
 
   if (anim === 'pulse') {
     scale = 1 + 0.08 * Math.sin(angle);
   } else if (anim === 'bounce') {
-    offsetY = -10 * Math.abs(Math.sin(angle));
+    offsetY = -11 * Math.abs(Math.sin(angle));
   } else if (anim === 'glow') {
-    shadowBlur = 12 + 14 * Math.abs(Math.sin(angle));
+    shadowBlur = 12 + 16 * Math.abs(Math.sin(angle));
+  } else if (anim === 'wave') {
+    rotate = 0.07 * Math.sin(angle);
+  } else if (anim === 'zoom') {
+    scale = 0.88 + 0.2 * Math.abs(Math.sin(angle));
   }
 
   ctx.save();
-  ctx.translate(width / 2, height / 2 + offsetY);
+  const centerY = shape === 'bubble' ? (height - 20) / 2 : height / 2;
+  ctx.translate(width / 2, centerY + offsetY);
+  ctx.rotate(rotate);
   ctx.scale(scale, scale);
 
   const display = text.trim() || 'ওভ্রো';
@@ -83,15 +163,15 @@ function drawStickerFrame(
   ctx.font = `700 ${fontSize}px "Noto Sans Bengali", "Manrope", system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = theme.text;
-  if (shadowBlur > 0) {
+  ctx.fillStyle = shape === 'neon' ? '#ffffff' : theme.text;
+  if (shadowBlur > 0 || shape === 'neon') {
     ctx.shadowColor = theme.accent;
-    ctx.shadowBlur = shadowBlur;
+    ctx.shadowBlur = shadowBlur || 14;
   } else {
     ctx.shadowColor = 'rgba(0,0,0,0.22)';
     ctx.shadowBlur = 8;
   }
-  ctx.fillText(display, 0, 0, width - 64);
+  ctx.fillText(display, 0, 0, width - 68);
   ctx.restore();
 }
 
@@ -101,6 +181,7 @@ export default function StudioView({ initialText }: StudioViewProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const [theme, setTheme] = useState<StickerTheme>(STICKER_THEMES[0]);
+  const [shape, setShape] = useState<StickerShape>('card');
   const [anim, setAnim] = useState<AnimationType>('pulse');
   const [exportingGif, setExportingGif] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -115,14 +196,14 @@ export default function StudioView({ initialText }: StudioViewProps) {
         const ctx = canvas.getContext('2d');
         if (ctx) {
           const t = ((now - start) % 1400) / 1400;
-          drawStickerFrame(ctx, canvas.width, canvas.height, text, theme, anim, t);
+          drawStickerFrame(ctx, canvas.width, canvas.height, text, theme, shape, anim, t);
         }
       }
       raf = requestAnimationFrame(render);
     };
     raf = requestAnimationFrame(render);
     return () => cancelAnimationFrame(raf);
-  }, [tab, text, theme, anim]);
+  }, [tab, text, theme, shape, anim]);
 
   const handleCopy = async (id: string, value: string) => {
     await navigator.clipboard.writeText(value);
@@ -134,7 +215,7 @@ export default function StudioView({ initialText }: StudioViewProps) {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const link = document.createElement('a');
-    link.download = 'ovro-sticker.png';
+    link.download = `ovro-${shape}-sticker.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
   };
@@ -154,14 +235,14 @@ export default function StudioView({ initialText }: StudioViewProps) {
         const frames: ImageData[] = [];
         const totalFrames = 16;
         for (let i = 0; i < totalFrames; i++) {
-          drawStickerFrame(ctx, width, height, text, theme, anim, i / totalFrames);
+          drawStickerFrame(ctx, width, height, text, theme, shape, anim, i / totalFrames);
           frames.push(ctx.getImageData(0, 0, width, height));
         }
 
         const blob = encodeAnimatedGif(frames, width, height, 8);
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
-        link.download = 'ovro-sticker.gif';
+        link.download = `ovro-${shape}-${anim}.gif`;
         link.href = url;
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -243,7 +324,7 @@ export default function StudioView({ initialText }: StudioViewProps) {
           })}
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'center' }}>
           <canvas
             ref={canvasRef}
             width={360}
@@ -255,6 +336,19 @@ export default function StudioView({ initialText }: StudioViewProps) {
               background: 'transparent',
             }}
           />
+
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'center' }}>
+            {STICKER_SHAPES.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                className={`button ${shape === s.id ? 'primary-button' : 'install-button'}`}
+                onClick={() => setShape(s.id)}
+              >
+                {s.name}
+              </button>
+            ))}
+          </div>
 
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'center' }}>
             {STICKER_THEMES.map((t) => (
@@ -270,19 +364,19 @@ export default function StudioView({ initialText }: StudioViewProps) {
           </div>
 
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'center' }}>
-            {(['pulse', 'bounce', 'rainbow', 'glow'] as AnimationType[]).map((a) => (
+            {ANIMATIONS.map((a) => (
               <button
-                key={a}
+                key={a.id}
                 type="button"
-                className={`button ${anim === a ? 'primary-button' : 'install-button'}`}
-                onClick={() => setAnim(a)}
+                className={`button ${anim === a.id ? 'primary-button' : 'install-button'}`}
+                onClick={() => setAnim(a.id)}
               >
-                {a.charAt(0).toUpperCase() + a.slice(1)}
+                {a.name}
               </button>
             ))}
           </div>
 
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' }}>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center', marginTop: '4px' }}>
             <button type="button" className="button install-button" onClick={handleDownloadPng}>
               <Download size={15} /> <span>Download PNG Sticker</span>
             </button>
