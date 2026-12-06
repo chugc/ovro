@@ -27,7 +27,7 @@ public:
     // Keep a deep, deterministic list for paged candidate UIs. The first page
     // stays focused; PageDown reveals lower-ranked completions and spelling
     // alternatives instead of throwing them away at the old nine-word limit.
-    static constexpr std::size_t kMaximumCandidates = 24;
+    static constexpr std::size_t kMaximumCandidates = 40;
 
     bool loadDictionary(std::string bytes);
     // Loads an optional curated phrase layer consulted before the main

@@ -14,7 +14,7 @@ public:
     using SelectionCallback = std::function<void(std::size_t)>;
 
     static constexpr std::size_t kCandidatesPerPage = 8;
-    static constexpr std::size_t kMaximumCandidates = 24;
+    static constexpr std::size_t kMaximumCandidates = 40;
 
     CandidateWindow() = default;
     ~CandidateWindow();

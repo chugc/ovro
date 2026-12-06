@@ -39,6 +39,8 @@ bhala	ভালা	10000
 # so unrelated words such as nib/niw are never rewritten to রানি.
 rani	রানি	24000
 ranee	রানি	20000
+sabdhanota	সাবধানতা	24000
+osabdhanota	অসাবধানতা	24000
 
 # Words where a general rule would be wrong, or where a core dictionary key
 # disagrees with the spelling this project ships.

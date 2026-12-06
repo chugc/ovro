@@ -798,7 +798,7 @@ void testTrigramModel() {
     // keystroke, so the prediction never reached the user. This crowd exceeds
     // even the expanded 24-word budget, making the reserved slots load-bearing.
     lekho::bn::DictionaryBuilder crowd;
-    for (char32_t index = 0; index < 32; ++index) {
+    for (char32_t index = 0; index < 48; ++index) {
         std::string key = "b";
         key.push_back(static_cast<char>('a' + index % 26));
         if (index >= 26) {
@@ -864,6 +864,22 @@ void testRaniRegression() {
     expectEqual(converter.transliterate("rani"), "রানি", "raw rani transliteration stays correct");
 }
 
+void testSabdhanotaRegression() {
+    lekho::bn::DictionaryBuilder core;
+    expect(core.add("sabdhanota", "সাব্ধানতা", 11000), "add noisy sabdhanota core entry");
+    lekho::bn::DictionaryBuilder phrases;
+    expect(phrases.add("sabdhanota", "সাবধানতা", 24000), "add curated sabdhanota phrase");
+    expect(phrases.add("osabdhanota", "অসাবধানতা", 24000), "add curated osabdhanota phrase");
+
+    lekho::bn::InputEngine engine;
+    expect(engine.loadDictionary(core.build()), "sabdhanota core loads");
+    expect(engine.loadPhrases(phrases.build()), "sabdhanota phrases load");
+    for (const char value : std::string_view("sabdhanota")) {
+        engine.appendCodePoint(static_cast<unsigned char>(value));
+    }
+    expectEqual(engine.directOutput(), "সাবধানতা", "sabdhanota resolves to সাবধানতা");
+}
+
 void testDirectBanglaLayout() {
     expectEqual(lekho::bn::mapDirectBanglaKey('z'), "্য", "direct bangla z -> য-ফলা");
     expectEqual(lekho::bn::mapDirectBanglaKey('Z'), "্র", "direct bangla Z -> র-ফলা");
@@ -912,6 +928,7 @@ int main() {
     testBackspaceEditing();
     testPhraseLayer();
     testRaniRegression();
+    testSabdhanotaRegression();
     testDirectBanglaLayout();
     testPhonetics();
 
