@@ -100,14 +100,14 @@ void testCandidatePaging() {
            "create the native candidate window");
 
     std::vector<std::wstring> words;
-    for (std::size_t index = 0; index < 25; ++index) {
+    for (std::size_t index = 0; index < 41; ++index) {
         words.push_back(L"শব্দ" + std::to_wstring(index + 1));
     }
     window.setCandidates(std::move(words), L"rani");
     expect(window.count() == lekho::win::CandidateWindow::kMaximumCandidates,
-           "candidate window retains all 24 words and caps excess input");
-    expect(window.pageCount() == 3 && window.pageStart() == 0 && window.selectedIndex() == 0,
-           "24 candidates produce three pages with the main word selected");
+           "candidate window retains all 40 words and caps excess input");
+    expect(window.pageCount() == 5 && window.pageStart() == 0 && window.selectedIndex() == 0,
+           "40 candidates produce five pages with the main word selected");
 
     window.selectNextPage();
     expect(window.selectedIndex() == 8 && window.pageStart() == 8 && window.currentPage() == 1,

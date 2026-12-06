@@ -798,7 +798,7 @@ void testTrigramModel() {
     // keystroke, so the prediction never reached the user. This crowd exceeds
     // even the expanded 24-word budget, making the reserved slots load-bearing.
     lekho::bn::DictionaryBuilder crowd;
-    for (char32_t index = 0; index < 32; ++index) {
+    for (char32_t index = 0; index < 48; ++index) {
         std::string key = "b";
         key.push_back(static_cast<char>('a' + index % 26));
         if (index >= 26) {
