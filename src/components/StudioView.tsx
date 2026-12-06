@@ -28,6 +28,9 @@ const STICKER_THEMES: StickerTheme[] = [
 ];
 
 type StickerShape =
+  | 'none'
+  | 'outline'
+  | 'neon-text'
   | 'card'
   | 'pill'
   | 'bubble'
@@ -43,6 +46,9 @@ type StickerShape =
 type AnimationType = 'pulse' | 'bounce' | 'rainbow' | 'glow' | 'wave' | 'zoom';
 
 const STICKER_SHAPES: { id: StickerShape; name: string }[] = [
+  { id: 'none', name: 'No Box' },
+  { id: 'outline', name: 'Outline' },
+  { id: 'neon-text', name: 'Neon Text' },
   { id: 'card', name: 'Card' },
   { id: 'pill', name: 'Pill' },
   { id: 'bubble', name: 'Bubble' },
@@ -52,7 +58,7 @@ const STICKER_SHAPES: { id: StickerShape; name: string }[] = [
   { id: 'ribbon', name: 'Ribbon' },
   { id: 'shield', name: 'Shield' },
   { id: 'star', name: 'Star' },
-  { id: 'neon', name: 'Neon' },
+  { id: 'neon', name: 'Neon Box' },
   { id: 'stamp', name: 'Stamp' },
   { id: 'sparkle', name: 'Sparkle' },
 ];
@@ -277,20 +283,44 @@ function drawStickerFrame(
   ctx.scale(scale, scale);
 
   const display = text.trim() || 'ওভ্রো';
-  const fontSize = display.length > 16 ? 26 : display.length > 10 ? 32 : 40;
-  ctx.font = `700 ${fontSize}px "Noto Sans Bengali", "Manrope", system-ui, sans-serif`;
+  const fontSize = display.length > 16 ? 26 : display.length > 10 ? 32 : 44;
+  ctx.font = `800 ${fontSize}px "Noto Sans Bengali", "Manrope", system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle =
-    shape === 'neon' ? '#ffffff' : shape === 'calendar' ? theme.bg1 : theme.text;
-  if (shadowBlur > 0 || shape === 'neon') {
-    ctx.shadowColor = theme.accent;
-    ctx.shadowBlur = shadowBlur || 14;
-  } else {
-    ctx.shadowColor = 'rgba(0,0,0,0.22)';
+
+  if (shape === 'none') {
+    ctx.fillStyle = grad;
+    ctx.shadowColor = 'rgba(0,0,0,0.35)';
+    ctx.shadowBlur = 10;
+    ctx.fillText(display, 0, 0, width - 32);
+  } else if (shape === 'outline') {
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = '#1e272e';
+    ctx.lineJoin = 'round';
+    ctx.strokeText(display, 0, 0, width - 32);
+    ctx.fillStyle = grad;
+    ctx.fillText(display, 0, 0, width - 32);
+  } else if (shape === 'neon-text') {
+    ctx.shadowColor = theme.bg1;
+    ctx.shadowBlur = shadowBlur || 22;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(display, 0, 0, width - 32);
     ctx.shadowBlur = 8;
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = theme.accent;
+    ctx.strokeText(display, 0, 0, width - 32);
+  } else {
+    ctx.fillStyle =
+      shape === 'neon' ? '#ffffff' : shape === 'calendar' ? theme.bg1 : theme.text;
+    if (shadowBlur > 0 || shape === 'neon') {
+      ctx.shadowColor = theme.accent;
+      ctx.shadowBlur = shadowBlur || 14;
+    } else {
+      ctx.shadowColor = 'rgba(0,0,0,0.22)';
+      ctx.shadowBlur = 8;
+    }
+    ctx.fillText(display, 0, 0, width - 68);
   }
-  ctx.fillText(display, 0, 0, width - 68);
   ctx.restore();
 }
 
