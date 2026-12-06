@@ -27,13 +27,31 @@ const STICKER_THEMES: StickerTheme[] = [
   { id: 'cyber', name: 'Cyber', bg1: '#0f0c29', bg2: '#302b63', text: '#00ffcc', accent: '#ff007f' },
 ];
 
-type StickerShape = 'card' | 'pill' | 'bubble' | 'neon' | 'stamp' | 'sparkle';
+type StickerShape =
+  | 'card'
+  | 'pill'
+  | 'bubble'
+  | 'neon'
+  | 'stamp'
+  | 'sparkle'
+  | 'calendar'
+  | 'heart'
+  | 'cloud'
+  | 'ribbon'
+  | 'shield'
+  | 'star';
 type AnimationType = 'pulse' | 'bounce' | 'rainbow' | 'glow' | 'wave' | 'zoom';
 
 const STICKER_SHAPES: { id: StickerShape; name: string }[] = [
   { id: 'card', name: 'Card' },
   { id: 'pill', name: 'Pill' },
   { id: 'bubble', name: 'Bubble' },
+  { id: 'calendar', name: 'Calendar' },
+  { id: 'heart', name: 'Heart' },
+  { id: 'cloud', name: 'Cloud' },
+  { id: 'ribbon', name: 'Ribbon' },
+  { id: 'shield', name: 'Shield' },
+  { id: 'star', name: 'Star' },
   { id: 'neon', name: 'Neon' },
   { id: 'stamp', name: 'Stamp' },
   { id: 'sparkle', name: 'Sparkle' },
@@ -130,6 +148,101 @@ function drawStickerFrame(
     ctx.fillText('✦', width - 54, height - 30);
     ctx.fillText('✨', width - 58, 48);
     ctx.fillText('✨', 32, height - 30);
+  } else if (shape === 'calendar') {
+    // White calendar body + colored top bar + two binder rings
+    ctx.beginPath();
+    ctx.roundRect(24, 24, width - 48, height - 38, 22);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = theme.bg1;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.roundRect(24, 24, width - 48, 42, [22, 22, 0, 0]);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Binder rings
+    for (const rx of [width * 0.32, width * 0.68]) {
+      ctx.beginPath();
+      ctx.roundRect(rx - 7, 10, 14, 26, 7);
+      ctx.fillStyle = theme.accent;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = theme.bg1;
+      ctx.stroke();
+    }
+  } else if (shape === 'heart') {
+    const cx = width / 2;
+    const cy = height / 2 + 6;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + 62);
+    ctx.bezierCurveTo(cx - 130, cy - 10, cx - 95, cy - 95, cx, cy - 35);
+    ctx.bezierCurveTo(cx + 95, cy - 95, cx + 130, cy - 10, cx, cy + 62);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+    ctx.stroke();
+  } else if (shape === 'cloud') {
+    ctx.beginPath();
+    ctx.arc(105, 110, 44, 0, Math.PI * 2);
+    ctx.arc(165, 84, 56, 0, Math.PI * 2);
+    ctx.arc(230, 96, 48, 0, Math.PI * 2);
+    ctx.arc(262, 122, 36, 0, Math.PI * 2);
+    ctx.roundRect(85, 106, 195, 52, 26);
+    ctx.fillStyle = grad;
+    ctx.fill();
+  } else if (shape === 'ribbon') {
+    ctx.beginPath();
+    ctx.moveTo(20, 48);
+    ctx.lineTo(width - 20, 48);
+    ctx.lineTo(width - 42, height / 2);
+    ctx.lineTo(width - 20, height - 48);
+    ctx.lineTo(20, height - 48);
+    ctx.lineTo(42, height / 2);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+    ctx.stroke();
+  } else if (shape === 'shield') {
+    const cx = width / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, 14);
+    ctx.lineTo(width - 46, 36);
+    ctx.quadraticCurveTo(width - 44, 130, cx, height - 14);
+    ctx.quadraticCurveTo(44, 130, 46, 36);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+    ctx.stroke();
+  } else if (shape === 'star') {
+    const cx = width / 2;
+    const cy = height / 2;
+    const spikes = 10;
+    const outerR = 90;
+    const innerR = 64;
+    ctx.beginPath();
+    for (let i = 0; i < spikes * 2; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = (i * Math.PI) / spikes - Math.PI / 2;
+      const x = cx + Math.cos(a) * (r * 1.45);
+      const y = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+    ctx.stroke();
   }
   ctx.restore();
 
@@ -153,7 +266,12 @@ function drawStickerFrame(
   }
 
   ctx.save();
-  const centerY = shape === 'bubble' ? (height - 20) / 2 : height / 2;
+  const centerY =
+    shape === 'bubble'
+      ? (height - 20) / 2
+      : shape === 'calendar'
+        ? height / 2 + 18
+        : height / 2;
   ctx.translate(width / 2, centerY + offsetY);
   ctx.rotate(rotate);
   ctx.scale(scale, scale);
@@ -163,7 +281,8 @@ function drawStickerFrame(
   ctx.font = `700 ${fontSize}px "Noto Sans Bengali", "Manrope", system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = shape === 'neon' ? '#ffffff' : theme.text;
+  ctx.fillStyle =
+    shape === 'neon' ? '#ffffff' : shape === 'calendar' ? theme.bg1 : theme.text;
   if (shadowBlur > 0 || shape === 'neon') {
     ctx.shadowColor = theme.accent;
     ctx.shadowBlur = shadowBlur || 14;
