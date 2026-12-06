@@ -39,6 +39,7 @@ import DownloadsView from './components/DownloadsView';
 import Keyboard from './components/Keyboard';
 import Logo from './components/Logo';
 import Modal from './components/Modal';
+import StudioView from './components/StudioView';
 import Toggle from './components/Toggle';
 import { GUIDE_ENTRIES, PRACTICE_WORDS, QUICK_PHRASES } from './lib/data';
 import {
@@ -79,7 +80,7 @@ interface InstallPromptEvent extends Event {
 }
 
 type View = 'write' | 'practice' | 'guide' | 'dictionary';
-type ModalName = 'settings' | 'notes' | 'clear' | 'install' | 'shortcuts' | 'downloads' | null;
+type ModalName = 'settings' | 'notes' | 'clear' | 'install' | 'shortcuts' | 'downloads' | 'studio' | null;
 
 const DEFAULT_SETTINGS: AppSettings = {
   theme: 'light',
@@ -989,6 +990,14 @@ function App() {
             </button>
             <button
               className="button install-button"
+              onClick={() => setModal('studio')}
+              title="Fancy Text Styles, Stickers &amp; Animated GIFs"
+              type="button"
+            >
+              <Sparkles size={16} /> <span>Styles &amp; GIF</span>
+            </button>
+            <button
+              className="button install-button"
               onClick={() => setModal('downloads')}
               title="Download Ovro for Windows & Linux"
               type="button"
@@ -1062,6 +1071,11 @@ function App() {
         </Modal>
       )}
 
+      {modal === 'studio' && (
+        <Modal title="Text Studio &amp; Stickers" eyebrow="STYLES · PNG · ANIMATED GIF" onClose={() => setModal(null)} className="settings-modal">
+          <StudioView initialText={text} />
+        </Modal>
+      )}
       {modal === 'downloads' && (
         <Modal title="Download Ovro" eyebrow="V1.2.2 RELEASES &amp; PWA" onClose={() => setModal(null)} className="settings-modal">
           <DownloadsView isInstalled={isInstalled} onInstallPwa={handleInstall} />
