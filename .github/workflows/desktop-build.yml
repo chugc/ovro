@@ -140,3 +140,22 @@ jobs:
         run: |
           find downloaded -maxdepth 3 -type f -printf '%p (%s bytes)\n'
           node -e "const fs=require('fs');const log=fs.readFileSync('desktop-release.log','utf8').slice(-14000);console.log('::error::'+log.replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A'));"
+
+  publish-package:
+    needs: [release]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          registry-url: 'https://npm.pkg.github.com'
+      - run: npm ci
+      - run: npm run build
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

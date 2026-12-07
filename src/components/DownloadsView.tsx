@@ -15,7 +15,7 @@ const DOWNLOADS: DownloadItem[] = [
     platform: 'Windows 10 / 11 (64-bit)',
     size: '4.78 MB',
     description: 'System-wide Bangla keyboard with F12 mode switching (Ovro Phonetic, Direct Bangla, English).',
-    url: 'https://github.com/chugc/ovro/releases/download/v1.2.6/Ovro-Anywhere-Setup-1.2.6-Windows-x64.exe',
+    url: 'https://github.com/chugc/ovro/releases/download/v1.2.7/Ovro-Anywhere-Setup-1.2.7-Windows-x64.exe',
     recommended: true,
   },
   {
@@ -23,28 +23,28 @@ const DOWNLOADS: DownloadItem[] = [
     platform: 'Windows 32-bit & 64-bit',
     size: '13.02 MB',
     description: 'Portable ZIP archive with install.ps1 and both 32-bit and 64-bit IME builds.',
-    url: 'https://github.com/chugc/ovro/releases/download/v1.2.6/Ovro-Anywhere-1.2.6-Windows-x86-x64.zip',
+    url: 'https://github.com/chugc/ovro/releases/download/v1.2.7/Ovro-Anywhere-1.2.7-Windows-x86-x64.zip',
   },
   {
     name: 'Ovro Desktop Editor (Windows x64)',
     platform: 'Windows 10 / 11 (64-bit)',
     size: '127.14 MB',
     description: 'Standalone desktop Bangla phonetic editor with offline dictionary.',
-    url: 'https://github.com/chugc/ovro/releases/download/v1.2.6/Ovro-Setup-1.2.6-Windows-x64.exe',
+    url: 'https://github.com/chugc/ovro/releases/download/v1.2.7/Ovro-Setup-1.2.7-Windows-x64.exe',
   },
   {
     name: 'Ovro Desktop Editor (Linux AppImage)',
     platform: 'Linux x86_64',
     size: '132.83 MB',
     description: 'Portable Linux AppImage — make executable and run.',
-    url: 'https://github.com/chugc/ovro/releases/download/v1.2.6/Ovro-1.2.6-Linux-x86_64.AppImage',
+    url: 'https://github.com/chugc/ovro/releases/download/v1.2.7/Ovro-1.2.7-Linux-x86_64.AppImage',
   },
   {
     name: 'Ovro Desktop Editor (Linux DEB)',
     platform: 'Ubuntu / Debian (amd64)',
     size: '106.64 MB',
     description: 'Debian/Ubuntu package for system-wide desktop installation.',
-    url: 'https://github.com/chugc/ovro/releases/download/v1.2.6/Ovro-1.2.6-Linux-amd64.deb',
+    url: 'https://github.com/chugc/ovro/releases/download/v1.2.7/Ovro-1.2.7-Linux-amd64.deb',
   },
 ];
 
