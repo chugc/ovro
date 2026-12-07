@@ -17,11 +17,11 @@ BEGIN
         BLOCK "040904B0"
         BEGIN
             VALUE "FileDescription", "Ovro Bangla Phonetic Keyboard - Lekhoni engine"
-            VALUE "FileVersion", "1.2.3.0"
+            VALUE "FileVersion", "1.2.4.0"
             VALUE "InternalName", "LekhoniIME"
             VALUE "OriginalFilename", "LekhoniIME.dll"
             VALUE "ProductName", "Ovro Anywhere"
-            VALUE "ProductVersion", "1.2.3.0"
+            VALUE "ProductVersion", "1.2.4.0"
             VALUE "LegalCopyright", "Ovro integration 2026; upstream Lekhoni contributors"
         END
     END
