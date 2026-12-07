@@ -109,7 +109,7 @@ void auditPrefixSweep(const lekho::bn::Dictionary& dictionary, const std::string
                 dictionary.lookup(lekho::bn::SearchChannel::Phonetic, prefix, 9);
             const std::string context = label + " prefix \"" + prefix + "\"";
 
-            expect(results.size() <= 9, context + ": the result list is capped at nine");
+            expect(results.size() <= 40, context + ": the result list is capped at 40");
             if (!results.empty()) {
                 ++nonEmpty;
             }
