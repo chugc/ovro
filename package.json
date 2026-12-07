@@ -1,7 +1,9 @@
 {
-  "name": "ovro-keyboard",
-  "private": true,
-  "version": "1.2.6",
+  "name": "@chugc/ovro-keyboard",
+  "version": "1.2.7",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "description": "A modern Bangla phonetic keyboard with a large offline dictionary for Windows, Linux, and the web.",
   "author": "Ovro contributors",
   "license": "GPL-3.0-only",
