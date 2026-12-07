@@ -118,29 +118,31 @@ void testCandidatePaging() {
     window.selectNextPage();
     expect(window.selectedIndex() == 16 && window.pageStart() == 16 && window.currentPage() == 2,
            "PageDown reaches page three");
+    window.select(32);
     window.selectNextPage();
-    expect(window.selectedIndex() == 16, "PageDown on the last page does not wrap unexpectedly");
+    expect(window.selectedIndex() == 32, "PageDown on the last page does not wrap unexpectedly");
 
     window.selectPrevious();
-    expect(window.selectedIndex() == 15 && window.pageStart() == 8,
+    expect(window.selectedIndex() == 31 && window.pageStart() == 24,
            "crossing a page boundary with an arrow updates the visible page");
     window.selectPreviousPage();
-    expect(window.selectedIndex() == 0 && window.pageStart() == 0,
+    expect(window.selectedIndex() == 16 && window.pageStart() == 16,
            "PageUp returns to the first word on the previous page");
+    window.select(0);
     window.selectPreviousPage();
     expect(window.selectedIndex() == 0, "PageUp on the first page is a safe no-op");
 
-    window.select(23);
-    expect(window.selectedIndex() == 23 && window.pageStart() == 16,
+    window.select(39);
+    expect(window.selectedIndex() == 39 && window.pageStart() == 32,
            "an absolute TSF selection opens the correct page");
     window.selectNext();
     expect(window.selectedIndex() == 0 && window.pageStart() == 0,
            "next from the final word wraps to the main word");
     window.selectPrevious();
-    expect(window.selectedIndex() == 23 && window.pageStart() == 16,
+    expect(window.selectedIndex() == 39 && window.pageStart() == 32,
            "previous from the main word wraps to the final page");
     window.select(999);
-    expect(window.selectedIndex() == 23, "an out-of-range selection cannot corrupt state");
+    expect(window.selectedIndex() == 39, "an out-of-range selection cannot corrupt state");
 
     window.clear();
     expect(window.count() == 0 && window.pageCount() == 0 && window.selected().empty(),
