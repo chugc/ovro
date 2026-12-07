@@ -1,7 +1,7 @@
 {
   "name": "ovro-keyboard",
   "private": true,
-  "version": "1.2.5",
+  "version": "1.2.6",
   "description": "A modern Bangla phonetic keyboard with a large offline dictionary for Windows, Linux, and the web.",
   "author": "Ovro contributors",
   "license": "GPL-3.0-only",
