@@ -1,6 +1,6 @@
 {
   "name": "@chugc/ovro-keyboard",
-  "version": "1.2.7",
+  "version": "1.2.8",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
