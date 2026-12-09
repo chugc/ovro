@@ -1947,10 +1947,15 @@ HRESULT STDMETHODCALLTYPE TextService::OnLayoutChange(ITfContext* context, TfLay
 // never prevent phonetic typing.
 std::string readDictionaryBesideModule(const std::wstring& directory, const wchar_t* name,
                                       std::size_t maximumBytes) {
-    const HANDLE file =
+    HANDLE file =
         CreateFileW((directory + name).c_str(), GENERIC_READ,
                     FILE_SHARE_READ | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
                     FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (file == INVALID_HANDLE_VALUE) {
+        file = CreateFileW((directory + L"..\\data\\" + name).c_str(), GENERIC_READ,
+                           FILE_SHARE_READ | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
+                           FILE_ATTRIBUTE_NORMAL, nullptr);
+    }
     if (file == INVALID_HANDLE_VALUE) {
         return {};
     }
