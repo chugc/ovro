@@ -80,7 +80,7 @@ interface InstallPromptEvent extends Event {
 }
 
 type View = 'write' | 'practice' | 'guide' | 'dictionary';
-type ModalName = 'settings' | 'notes' | 'clear' | 'install' | 'shortcuts' | 'downloads' | 'studio' | null;
+type ModalName = 'settings' | 'notes' | 'clear' | 'install' | 'shortcuts' | 'downloads' | 'studio' | 'guide' | null;
 
 const DEFAULT_SETTINGS: AppSettings = {
   theme: 'light',
@@ -1071,6 +1071,36 @@ function App() {
         </Modal>
       )}
 
+      {modal === 'guide' && (
+        <Modal title="How to Use &amp; Type with Ovro" eyebrow="COMPLETE GUIDE" onClose={() => setModal(null)} className="settings-modal">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13.5px', lineHeight: 1.55 }}>
+            <div>
+              <strong>1. Setup &amp; Default Keyboard (Windows):</strong>
+              <div>Press <code>Win + Space</code> and select <strong>Ovro Bangla Phonetic</strong>. To make it your permanent default, go to <em>Settings → Time &amp; language → Typing → Advanced keyboard settings</em> and choose <strong>Ovro Bangla Phonetic</strong>.</div>
+            </div>
+            <div>
+              <strong>2. F12 Mode Switching:</strong>
+              <div>Press <code>F12</code> anytime to cycle between <strong>Ovro Phonetic</strong> → <strong>Direct Bangla</strong> → <strong>English</strong>.</div>
+            </div>
+            <div>
+              <strong>3. Typing in Ovro Phonetic:</strong>
+              <div>Type Bangla using English letters (e.g. <code>ami banglay gaan gai</code> → আমি বাংলায় গান গাই). Up to <strong>40 suggestions</strong> (8 per page) appear—use <code>PageDown</code>/<code>PageUp</code> for more, <code>1</code>–<code>8</code> or <code>Up</code>/<code>Down</code> + <code>Space</code>/<code>Enter</code> to commit.</div>
+            </div>
+            <div>
+              <strong>4. Typing in Direct Bangla (Bijoy / UniBijoy):</strong>
+              <div>Fixed physical layout: <code>z</code>/<code>Z</code> = ্য/্র, <code>f</code>/<code>F</code> = া/অ, <code>g</code>/<code>G</code> = ্/।, <code>1</code>–<code>0</code> = ১–০.</div>
+            </div>
+            <div>
+              <strong>5. Floating Bar &amp; System Tray (Desktop App):</strong>
+              <div>Drag the floating Ovro bar anywhere on screen, or click <strong>—</strong> to hide it to the System Tray. Click the tray icon to show/hide it again.</div>
+            </div>
+            <div>
+              <strong>6. Styles, Stickers &amp; Animated GIFs:</strong>
+              <div>Open <strong>Styles &amp; GIF</strong> in the header for 21+ fancy Unicode text styles and 15 sticker/GIF designs (including boxless <em>No Box</em>, <em>Outline</em>, <em>Neon Text</em>, plus <em>Calendar</em>, <em>Heart</em>, <em>Cloud</em>, etc.).</div>
+            </div>
+          </div>
+        </Modal>
+      )}
       {modal === 'studio' && (
         <Modal title="Text Studio &amp; Stickers" eyebrow="STYLES · PNG · ANIMATED GIF" onClose={() => setModal(null)} className="settings-modal">
           <StudioView initialText={text} />
