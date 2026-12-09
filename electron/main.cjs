@@ -1,10 +1,132 @@
-const { app, BrowserWindow, Menu, dialog, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, Menu, Tray, dialog, ipcMain, nativeImage, screen, shell } = require('electron');
 const { readFile, writeFile } = require('node:fs/promises');
 const path = require('node:path');
 const { fileURLToPath } = require('node:url');
 
 let mainWindow = null;
+let floatingWindow = null;
+let tray = null;
 const isDevelopment = Boolean(process.env.ELECTRON_RENDERER_URL);
+
+function getTrayIcon() {
+  const iconPath = path.join(__dirname, '..', 'build', 'icon.png');
+  const img = nativeImage.createFromPath(iconPath);
+  return img.isEmpty() ? nativeImage.createEmpty() : img.resize({ width: 16, height: 16 });
+}
+
+function createFloatingBar() {
+  if (floatingWindow && !floatingWindow.isDestroyed()) {
+    floatingWindow.show();
+    return;
+  }
+
+  const { width: screenWidth } = screen.getPrimaryDisplay().workAreaSize;
+  const barWidth = 310;
+  const barHeight = 42;
+
+  floatingWindow = new BrowserWindow({
+    width: barWidth,
+    height: barHeight,
+    x: Math.round((screenWidth - barWidth) / 2),
+    y: 12,
+    frame: false,
+    transparent: true,
+    alwaysOnTop: true,
+    resizable: false,
+    skipTaskbar: true,
+    hasShadow: true,
+    webPreferences: {
+      nodeIntegration: true,
+      contextIsolation: false,
+    },
+  });
+
+  const html = `<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; user-select: none; }
+  body { margin: 0; padding: 0; background: transparent; font-family: system-ui, -apple-system, sans-serif; }
+  .bar {
+    height: 42px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px; border-radius: 999px;
+    background: rgba(24, 24, 36, 0.92); color: #fff;
+    border: 1px solid rgba(255,255,255,0.16);
+    -webkit-app-region: drag;
+  }
+  .brand { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 13px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #6c5ce7; box-shadow: 0 0 8px #6c5ce7; }
+  .actions { display: flex; align-items: center; gap: 6px; -webkit-app-region: no-drag; }
+  button {
+    border: 0; border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; background: rgba(255,255,255,0.14); color: #fff;
+  }
+  button:hover { background: #6c5ce7; }
+  .hide-btn { padding: 4px 8px; background: rgba(255,255,255,0.08); }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <div class="brand"><span class="dot"></span><span>Ovro</span></div>
+    <div class="actions">
+      <button onclick="require('electron').ipcRenderer.send('ovro:open-editor')">Editor</button>
+      <button class="hide-btn" title="Minimize to Tray" onclick="require('electron').ipcRenderer.send('ovro:hide-floating')">—</button>
+    </div>
+  </div>
+</body>
+</html>`;
+
+  floatingWindow.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
+  floatingWindow.on('closed', () => {
+    floatingWindow = null;
+  });
+}
+
+function createTray() {
+  if (tray) return;
+  tray = new Tray(getTrayIcon());
+  tray.setToolTip('Ovro Bangla Keyboard');
+
+  const updateMenu = () => {
+    const isFloatingVisible = floatingWindow && !floatingWindow.isDestroyed() && floatingWindow.isVisible();
+    const menu = Menu.buildFromTemplate([
+      {
+        label: isFloatingVisible ? 'Hide Floating Bar' : 'Show Floating Bar',
+        click: () => {
+          if (isFloatingVisible) floatingWindow.hide();
+          else createFloatingBar();
+          updateMenu();
+        },
+      },
+      {
+        label: 'Open Ovro Editor',
+        click: () => {
+          if (!mainWindow || mainWindow.isDestroyed()) createWindow();
+          else {
+            if (mainWindow.isMinimized()) mainWindow.restore();
+            mainWindow.show();
+            mainWindow.focus();
+          }
+        },
+      },
+      { type: 'separator' },
+      { label: 'Quit Ovro', click: () => app.quit() },
+    ]);
+    tray.setContextMenu(menu);
+  };
+
+  tray.on('click', () => {
+    if (floatingWindow && !floatingWindow.isDestroyed() && floatingWindow.isVisible()) {
+      floatingWindow.hide();
+    } else {
+      createFloatingBar();
+    }
+    updateMenu();
+  });
+
+  updateMenu();
+}
 
 function sendAction(action) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('ovro-action', action);
@@ -145,6 +267,25 @@ else {
   app.whenReady().then(() => {
     createApplicationMenu();
     createWindow();
+    createTray();
+    createFloatingBar();
+
+    ipcMain.on('ovro:hide-floating', () => {
+      if (floatingWindow && !floatingWindow.isDestroyed()) {
+        floatingWindow.hide();
+      }
+    });
+
+    ipcMain.on('ovro:open-editor', () => {
+      if (!mainWindow || mainWindow.isDestroyed()) {
+        createWindow();
+      } else {
+        if (mainWindow.isMinimized()) mainWindow.restore();
+        mainWindow.show();
+        mainWindow.focus();
+      }
+    });
+
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();
     });
@@ -152,5 +293,6 @@ else {
 }
 
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
+  // Keep running in system tray on Windows/Linux when tray is active.
+  if (process.platform !== 'darwin' && !tray) app.quit();
 });
