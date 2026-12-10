@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component>
+  <name>org.freedesktop.IBus.Ovro</name>
+  <description>Ovro Bangla Phonetic &amp; Direct Bangla IBus Engine</description>
+  <exec>/usr/libexec/ibus-engine-ovro</exec>
+  <version>1.2.12</version>
+  <author>Ovro Contributors</author>
+  <license>GPL-3.0-only</license>
+  <homepage>https://ovro.chugc.workers.dev/</homepage>
+  <textdomain>ibus-ovro</textdomain>
+  <engines>
+    <engine>
+      <name>ovro</name>
+      <language>bn</language>
+      <license>GPL-3.0-only</license>
+      <author>Ovro Contributors</author>
+      <layout>us</layout>
+      <longname>Ovro Bangla</longname>
+      <description>Ovro Bangla Phonetic, Direct Bangla &amp; English (F12)</description>
+      <rank>99</rank>
+    </engine>
+  </engines>
+</component>
