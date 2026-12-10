@@ -137,6 +137,8 @@ jobs:
               downloaded/ovro-linux/*.deb \
               downloaded/ovro-linux/*.rpm \
               downloaded/ovro-linux/*.tar.gz \
+              downloaded/ovro-linux-ibus/*.deb \
+              downloaded/ovro-linux-ibus/*.tar.gz \
               --clobber
           } 2>&1 | tee desktop-release.log
       - name: Report release failure
