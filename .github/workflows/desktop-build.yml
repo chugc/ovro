@@ -107,6 +107,50 @@ jobs:
             native/windows-ime/artifacts/Ovro-Anywhere-Setup-*.exe
           if-no-files-found: error
 
+  linux-ibus:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y build-essential pkg-config libibus-1.0-dev libglib2.0-dev
+      - name: Build and package Linux IBus engine
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          make -C native/linux-ibus
+          mkdir -p native/linux-ibus/artifacts
+          # Package .deb
+          PKG_DIR="native/linux-ibus/pkg-deb"
+          mkdir -p "$PKG_DIR/DEBIAN" "$PKG_DIR/usr/lib/ibus" "$PKG_DIR/usr/share/ibus/component" "$PKG_DIR/usr/share/ovro/data"
+          cp native/linux-ibus/ibus-engine-ovro "$PKG_DIR/usr/lib/ibus/"
+          cp native/linux-ibus/ovro.xml "$PKG_DIR/usr/share/ibus/component/"
+          cp -r native/windows-ime/data/* "$PKG_DIR/usr/share/ovro/data/"
+          cat > "$PKG_DIR/DEBIAN/control" <<EOF
+          Package: ovro-ibus
+          Version: ${VER}
+          Section: utils
+          Priority: optional
+          Architecture: amd64
+          Depends: ibus, libibus-1.0-5, libglib2.0-0
+          Maintainer: Ovro <chugc@users.noreply.github.com>
+          Description: Ovro Phonetic & Direct Bangla system-wide keyboard for Linux (IBus)
+          EOF
+          dpkg-deb --build "$PKG_DIR" "native/linux-ibus/artifacts/ovro-ibus-${VER}-linux-amd64.deb"
+          # Package .tar.gz
+          TAR_DIR="native/linux-ibus/ovro-ibus-${VER}-linux-x64"
+          mkdir -p "$TAR_DIR/data"
+          cp native/linux-ibus/ibus-engine-ovro "$TAR_DIR/"
+          cp native/linux-ibus/ovro.xml "$TAR_DIR/"
+          cp native/linux-ibus/Makefile "$TAR_DIR/"
+          cp -r native/windows-ime/data/* "$TAR_DIR/data/"
+          tar -czf "native/linux-ibus/artifacts/ovro-ibus-${VER}-linux-x64.tar.gz" -C native/linux-ibus "ovro-ibus-${VER}-linux-x64"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ovro-linux-ibus
+          path: |
+            native/linux-ibus/artifacts/ovro-ibus-*.deb
+            native/linux-ibus/artifacts/ovro-ibus-*.tar.gz
+          if-no-files-found: error
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [desktop, windows-ime, linux-ibus]
