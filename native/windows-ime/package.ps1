@@ -36,7 +36,7 @@ See data/README.md.
 }
 $root = $PSScriptRoot
 $artifacts = Join-Path $root 'artifacts'
-$package = Join-Path $artifacts 'Ovro-Anywhere-1.2.10-Windows-x86-x64'
+$package = Join-Path $artifacts 'Ovro-Anywhere-1.2.11-Windows-x86-x64'
 $archive = "$package.zip"
 
 # Always rebuild so a package cannot silently contain stale binaries.
@@ -64,11 +64,13 @@ if (Test-Path -LiteralPath $archive) {
 New-Item -ItemType Directory -Path (Join-Path $package 'bin\Win32') -Force | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $package 'bin\x64') -Force | Out-Null
 
+$sharedData = New-Item -ItemType Directory -Path (Join-Path $package 'bin\data') -Force
+Copy-Item -LiteralPath (Join-Path $artifacts 'LekhoniCore.bgk') -Destination (Join-Path $sharedData.FullName 'LekhoniCore.bgk')
+
 foreach ($architecture in @('Win32', 'x64')) {
     $source = Join-Path $artifacts "$architecture\Release"
     Copy-Item -LiteralPath (Join-Path $source 'LekhoniIME.dll') -Destination (Join-Path $package "bin\$architecture\LekhoniIME.dll")
     Copy-Item -LiteralPath (Join-Path $source 'LekhoniRegistration.exe') -Destination (Join-Path $package "bin\$architecture\LekhoniRegistration.exe")
-    Copy-Item -LiteralPath (Join-Path $artifacts 'LekhoniCore.bgk') -Destination (Join-Path $package "bin\$architecture\LekhoniCore.bgk")
 
     # The phrase layer and the trigram table are optional runtime data: a
     # missing image only disables that feature, so it is copied when present.

@@ -1,6 +1,6 @@
 {
   "name": "@chugc/ovro-keyboard",
-  "version": "1.2.10",
+  "version": "1.2.11",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
@@ -21,7 +21,7 @@
     "desktop": "electron .",
     "desktop:dev": "npm run build && electron .",
     "dist:win": "npm run build && electron-builder --win nsis --publish never",
-    "dist:linux": "npm run build && electron-builder --linux AppImage deb --publish never"
+    "dist:linux": "npm run build && electron-builder --linux AppImage deb rpm tar.gz --publish never"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.2.8",
