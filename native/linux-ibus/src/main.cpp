@@ -54,8 +54,6 @@ void ensureEngineLoaded() {
         if (!core.empty() && g_engine.loadDictionary(core)) {
             const std::string phrases = readFile(std::string(dir) + "LekhoniPhrases.bgk");
             if (!phrases.empty()) g_engine.loadPhrases(phrases);
-            const std::string layout = readFile(std::string(dir) + "AvroLayout.dat");
-            if (!layout.empty()) g_engine.loadAvroLayout(layout);
             break;
         }
     }
@@ -88,7 +86,7 @@ void commitCandidate(IBusEngine* engine, std::size_t index, const char* trailing
     std::string text;
     if (index < candidates.size()) {
         text = candidates[index].utf8;
-        g_engine.recordSelection(index);
+        g_engine.recordSelection(g_engine.rawInput(), text, 0);
         g_engine.setContextWord(text);
     } else {
         text = g_engine.directOutput();
