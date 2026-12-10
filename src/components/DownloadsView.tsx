@@ -21,30 +21,9 @@ const DOWNLOADS: DownloadItem[] = [
   {
     name: 'Ovro Anywhere (Windows x86 + x64 ZIP)',
     platform: 'Windows 32-bit & 64-bit',
-    size: '13.02 MB',
+    size: '9.04 MB',
     description: 'Portable ZIP archive with install.ps1 and both 32-bit and 64-bit IME builds.',
     url: 'https://github.com/chugc/ovro/releases/download/v1.2.12/Ovro-Anywhere-1.2.12-Windows-x86-x64.zip',
-  },
-  {
-    name: 'Ovro Desktop Editor (Windows x64)',
-    platform: 'Windows 10 / 11 (64-bit)',
-    size: '127.14 MB',
-    description: 'Standalone desktop Bangla phonetic editor with offline dictionary.',
-    url: 'https://github.com/chugc/ovro/releases/download/v1.2.12/Ovro-Setup-1.2.12-Windows-x64.exe',
-  },
-  {
-    name: 'Ovro Desktop Editor (Linux AppImage)',
-    platform: 'Linux x86_64',
-    size: '132.83 MB',
-    description: 'Portable Linux AppImage — make executable and run.',
-    url: 'https://github.com/chugc/ovro/releases/download/v1.2.12/Ovro-1.2.12-Linux-x86_64.AppImage',
-  },
-  {
-    name: 'Ovro Desktop Editor (Linux DEB)',
-    platform: 'Ubuntu / Debian (amd64)',
-    size: '106.64 MB',
-    description: 'Debian/Ubuntu package for system-wide desktop installation.',
-    url: 'https://github.com/chugc/ovro/releases/download/v1.2.12/Ovro-1.2.12-Linux-amd64.deb',
   },
 ];
 
