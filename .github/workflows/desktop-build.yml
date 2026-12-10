@@ -64,6 +64,8 @@ jobs:
             release/*.exe
             release/*.AppImage
             release/*.deb
+            release/*.rpm
+            release/*.tar.gz
           if-no-files-found: error
 
   windows-ime:
