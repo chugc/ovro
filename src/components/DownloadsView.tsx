@@ -15,7 +15,7 @@ const DOWNLOADS: DownloadItem[] = [
     platform: 'Windows 10 / 11 (64-bit)',
     size: '4.78 MB',
     description: 'System-wide Bangla keyboard with F12 mode switching (Ovro Phonetic, Direct Bangla, English).',
-    url: 'https://github.com/chugc/ovro/releases/download/v1.2.13/Ovro-Anywhere-Setup-1.2.13-Windows-x64.exe',
+    url: 'https://github.com/chugc/ovro/releases/download/v1.2.14/Ovro-Anywhere-Setup-1.2.14-Windows-x64.exe',
     recommended: true,
   },
   {
@@ -23,28 +23,28 @@ const DOWNLOADS: DownloadItem[] = [
     platform: 'Windows 32-bit & 64-bit',
     size: '9.04 MB',
     description: 'Portable ZIP archive with install.ps1 and both 32-bit and 64-bit IME builds.',
-    url: 'https://github.com/chugc/ovro/releases/download/v1.2.13/Ovro-Anywhere-1.2.13-Windows-x86-x64.zip',
+    url: 'https://github.com/chugc/ovro/releases/download/v1.2.14/Ovro-Anywhere-1.2.14-Windows-x86-x64.zip',
   },
   {
     name: 'Ovro Desktop (Linux DEB)',
     platform: 'Ubuntu / Debian (amd64)',
     size: '106.66 MB',
     description: 'Debian/Ubuntu package (includes bundled Chromium runtime).',
-    url: 'https://github.com/chugc/ovro/releases/download/v1.2.13/Ovro-1.2.13-Linux-amd64.deb',
+    url: 'https://github.com/chugc/ovro/releases/download/v1.2.14/Ovro-1.2.14-Linux-amd64.deb',
   },
   {
     name: 'Ovro Desktop (Linux RPM)',
     platform: 'Fedora / RHEL (x86_64)',
     size: '94.15 MB',
     description: 'RPM package for Fedora/RHEL/openSUSE.',
-    url: 'https://github.com/chugc/ovro/releases/download/v1.2.13/Ovro-1.2.13-Linux-x86_64.rpm',
+    url: 'https://github.com/chugc/ovro/releases/download/v1.2.14/Ovro-1.2.14-Linux-x86_64.rpm',
   },
   {
     name: 'Ovro Desktop (Linux Arch / Portable)',
     platform: 'Linux x64 (.tar.gz)',
     size: '126.75 MB',
     description: 'Portable tar.gz archive for Arch and other Linux distros.',
-    url: 'https://github.com/chugc/ovro/releases/download/v1.2.13/Ovro-1.2.13-Linux-x64.tar.gz',
+    url: 'https://github.com/chugc/ovro/releases/download/v1.2.14/Ovro-1.2.14-Linux-x64.tar.gz',
   },
 ];
 
