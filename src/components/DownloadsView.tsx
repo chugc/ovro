@@ -25,6 +25,27 @@ const DOWNLOADS: DownloadItem[] = [
     description: 'Portable ZIP archive with install.ps1 and both 32-bit and 64-bit IME builds.',
     url: 'https://github.com/chugc/ovro/releases/download/v1.2.12/Ovro-Anywhere-1.2.12-Windows-x86-x64.zip',
   },
+  {
+    name: 'Ovro Desktop (Linux DEB)',
+    platform: 'Ubuntu / Debian (amd64)',
+    size: '106.66 MB',
+    description: 'Debian/Ubuntu package (includes bundled Chromium runtime).',
+    url: 'https://github.com/chugc/ovro/releases/download/v1.2.12/Ovro-1.2.12-Linux-amd64.deb',
+  },
+  {
+    name: 'Ovro Desktop (Linux RPM)',
+    platform: 'Fedora / RHEL (x86_64)',
+    size: '94.15 MB',
+    description: 'RPM package for Fedora/RHEL/openSUSE.',
+    url: 'https://github.com/chugc/ovro/releases/download/v1.2.12/Ovro-1.2.12-Linux-x86_64.rpm',
+  },
+  {
+    name: 'Ovro Desktop (Linux Arch / Portable)',
+    platform: 'Linux x64 (.tar.gz)',
+    size: '126.75 MB',
+    description: 'Portable tar.gz archive for Arch and other Linux distros.',
+    url: 'https://github.com/chugc/ovro/releases/download/v1.2.12/Ovro-1.2.12-Linux-x64.tar.gz',
+  },
 ];
 
 interface DownloadsViewProps {
