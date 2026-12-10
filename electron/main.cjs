@@ -268,7 +268,11 @@ else {
     createApplicationMenu();
     createWindow();
     createTray();
-    createFloatingBar();
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.once('did-finish-load', () => {
+        createFloatingBar();
+      });
+    }
 
     ipcMain.on('ovro:hide-floating', () => {
       if (floatingWindow && !floatingWindow.isDestroyed()) {
