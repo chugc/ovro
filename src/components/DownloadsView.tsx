@@ -15,7 +15,7 @@ const DOWNLOADS: DownloadItem[] = [
     platform: 'Windows 10 / 11 (64-bit)',
     size: '4.78 MB',
     description: 'System-wide Bangla keyboard with F12 mode switching (Ovro Phonetic, Direct Bangla, English).',
-    url: 'https://github.com/chugc/ovro/releases/download/v1.2.17/Ovro-Anywhere-Setup-1.2.17-Windows-x64.exe',
+    url: 'https://github.com/chugc/ovro/releases/download/v1.2.18/Ovro-Anywhere-Setup-1.2.18-Windows-x64.exe',
     recommended: true,
   },
   {
@@ -23,21 +23,21 @@ const DOWNLOADS: DownloadItem[] = [
     platform: 'Windows 32-bit & 64-bit',
     size: '9.04 MB',
     description: 'Portable ZIP archive with install.ps1 and both 32-bit and 64-bit IME builds.',
-    url: 'https://github.com/chugc/ovro/releases/download/v1.2.17/Ovro-Anywhere-1.2.17-Windows-x86-x64.zip',
+    url: 'https://github.com/chugc/ovro/releases/download/v1.2.18/Ovro-Anywhere-1.2.18-Windows-x86-x64.zip',
   },
   {
     name: 'Ovro Anywhere for Linux (IBus DEB)',
     platform: 'Ubuntu / Debian / Mint (amd64)',
     size: '~5 MB',
     description: 'Lightweight native system-wide Bangla keyboard (IBus) with F12 mode switching.',
-    url: 'https://github.com/chugc/ovro/releases/download/v1.2.17/ovro-ibus-1.2.17-linux-amd64.deb',
+    url: 'https://github.com/chugc/ovro/releases/download/v1.2.18/ovro-ibus-1.2.18-linux-amd64.deb',
   },
   {
     name: 'Ovro Anywhere for Linux (IBus Portable)',
     platform: 'Fedora / Arch / Any Linux (x64 .tar.gz)',
     size: '~5 MB',
     description: 'Lightweight native IBus engine archive with Makefile and dictionaries.',
-    url: 'https://github.com/chugc/ovro/releases/download/v1.2.17/ovro-ibus-1.2.17-linux-x64.tar.gz',
+    url: 'https://github.com/chugc/ovro/releases/download/v1.2.18/ovro-ibus-1.2.18-linux-x64.tar.gz',
   },
 ];
 
