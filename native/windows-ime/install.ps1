@@ -47,9 +47,8 @@ if ($DictionaryPath) {
     $dictionary = (Resolve-Path -LiteralPath $customDictionary -ErrorAction Stop).Path
 } elseif (Test-Path -LiteralPath $artifactDictionary -PathType Leaf) {
     $dictionary = $artifactDictionary
-$sharedDict = Join-Path $root 'data\LekhoniCore.bgk'
-if (Test-Path -LiteralPath $sharedDict -PathType Leaf) {
-    $dictionary = $sharedDict
+} elseif (Test-Path -LiteralPath (Join-Path $root 'data\LekhoniCore.bgk') -PathType Leaf) {
+    $dictionary = Join-Path $root 'data\LekhoniCore.bgk'
 } else {
     $dictionary = Join-Path $source32 'LekhoniCore.bgk'
 }
