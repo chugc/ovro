@@ -31,9 +31,15 @@ package_data() {
     install -m 644 "$RUNTIME/LekhoniTrigrams.dat" "$dest/usr/share/ovro-ibus/LekhoniTrigrams.dat"
   fi
 
-  cp native/windows-ime/LICENSE native/windows-ime/THIRD_PARTY_NOTICES.md \
-    native/windows-ime/data/README.md native/linux-ibus/README.md \
-    "$dest/usr/share/doc/ovro-ibus/"
+  local doc_dir="$dest/usr/share/doc/ovro-ibus"
+  for source in native/windows-ime/LICENSE native/windows-ime/THIRD_PARTY_NOTICES.md \
+    native/windows-ime/data/README.md native/linux-ibus/README.md; do
+    if [ ! -f "$source" ]; then
+      echo "Missing package documentation source: $source" >&2
+      return 1
+    fi
+    install -m 644 "$source" "$doc_dir/$(basename "$source")"
+  done
   cp native/windows-ime/third-party-licenses/*.txt \
     "$dest/usr/share/doc/ovro-ibus/third-party-licenses/"
   cp native/windows-ime/data/source/{imported-core.tsv,imported-keys.tsv,imported-autodict.tsv,imported-autodict-caps.tsv,phrases.tsv} \
