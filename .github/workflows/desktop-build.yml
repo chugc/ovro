@@ -131,6 +131,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          trap 'status=$?; printf "IBus package command failed (exit %s): %s\\n" "$status" "$BASH_COMMAND" >> "$GITHUB_STEP_SUMMARY"; echo "::error title=IBus package command failed::$BASH_COMMAND (exit $status)"; exit "$status"' ERR
           VER=$(node -p "require('./package.json').version")
           make -C native/linux-ibus
           mkdir -p native/linux-ibus/artifacts
