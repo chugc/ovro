@@ -127,56 +127,10 @@ jobs:
           path: native/linux-ibus/runtime-data
       - name: Install build dependencies
         run: sudo apt-get update && sudo apt-get install -y build-essential pkg-config libibus-1.0-dev libglib2.0-dev
-      - name: Build and package Linux IBus engine
-        shell: bash
-        run: |
-          set -euo pipefail
-          trap 'status=$?; printf "IBus package command failed (exit %s): %s\\n" "$status" "$BASH_COMMAND" >> "$GITHUB_STEP_SUMMARY"; echo "::error title=IBus package command failed::$BASH_COMMAND (exit $status)"; exit "$status"' ERR
-          VER=$(node -p "require('./package.json').version")
-          make -C native/linux-ibus
-          mkdir -p native/linux-ibus/artifacts
-          RUNTIME="native/linux-ibus/runtime-data"
-          for asset in LekhoniCore.bgk LekhoniPhrases.bgk avro-layout.dat; do
-            test -s "$RUNTIME/$asset" || { echo "Missing runtime data: $asset" >&2; exit 1; }
-          done
-          package_data() {
-            DEST="$1"
-            mkdir -p "$DEST/usr/lib/ibus" "$DEST/usr/share/ibus/component" "$DEST/usr/share/ovro-ibus" "$DEST/usr/share/doc/ovro-ibus/third-party-licenses" "$DEST/usr/share/doc/ovro-ibus/source"
-            install -m 755 native/linux-ibus/ibus-engine-ovro "$DEST/usr/lib/ibus/ibus-engine-ovro"
-            install -m 644 native/linux-ibus/ovro.xml "$DEST/usr/share/ibus/component/ovro.xml"
-            install -m 644 "$RUNTIME/LekhoniCore.bgk" "$DEST/usr/share/ovro-ibus/LekhoniCore.bgk"
-            install -m 644 "$RUNTIME/LekhoniPhrases.bgk" "$DEST/usr/share/ovro-ibus/LekhoniPhrases.bgk"
-            install -m 644 "$RUNTIME/avro-layout.dat" "$DEST/usr/share/ovro-ibus/AvroLayout.dat"
-            if [ -s "$RUNTIME/LekhoniTrigrams.dat" ]; then
-              install -m 644 "$RUNTIME/LekhoniTrigrams.dat" "$DEST/usr/share/ovro-ibus/LekhoniTrigrams.dat"
-            fi
-            cp native/windows-ime/LICENSE native/windows-ime/THIRD_PARTY_NOTICES.md native/windows-ime/data/README.md native/linux-ibus/README.md "$DEST/usr/share/doc/ovro-ibus/"
-            cp native/windows-ime/third-party-licenses/*.txt "$DEST/usr/share/doc/ovro-ibus/third-party-licenses/"
-            cp native/windows-ime/data/source/{imported-core.tsv,imported-keys.tsv,imported-autodict.tsv,imported-autodict-caps.tsv,phrases.tsv} "$DEST/usr/share/doc/ovro-ibus/source/"
-            cp native/windows-ime/tools/{compile_avro_layout.py,convert_lekho.py} "$DEST/usr/share/doc/ovro-ibus/source/"
-            mkdir -p "$DEST/usr/share/doc/ovro-ibus/source/windows-ime" "$DEST/usr/share/doc/ovro-ibus/source/linux-ibus"
-            cp -r native/windows-ime/src/core "$DEST/usr/share/doc/ovro-ibus/source/windows-ime/"
-            cp native/linux-ibus/src/main.cpp native/linux-ibus/Makefile native/linux-ibus/ovro.xml "$DEST/usr/share/doc/ovro-ibus/source/linux-ibus/"
-          }
-          # Package .deb: ships only runtime data plus the license-required source set.
-          PKG_DIR="native/linux-ibus/pkg-deb"
-          mkdir -p "$PKG_DIR/DEBIAN"
-          package_data "$PKG_DIR"
-          cat > "$PKG_DIR/DEBIAN/control" <<EOF
-          Package: ovro-ibus
-          Version: ${VER}
-          Section: utils
-          Priority: optional
-          Architecture: amd64
-          Depends: ibus, libibus-1.0-5, libglib2.0-0
-          Maintainer: Ovro <chugc@users.noreply.github.com>
-          Description: Ovro Phonetic & Direct Bangla system-wide keyboard for Linux (IBus)
-          EOF
-          dpkg-deb --build --root-owner-group "$PKG_DIR" "native/linux-ibus/artifacts/ovro-ibus-${VER}-linux-amd64.deb"
-          # Portable archive uses the same compact runtime and compliance files.
-          TAR_DIR="native/linux-ibus/ovro-ibus-${VER}-linux-x64"
-          package_data "$TAR_DIR"
-          tar -czf "native/linux-ibus/artifacts/ovro-ibus-${VER}-linux-x64.tar.gz" -C "$TAR_DIR" usr
+      - name: Build Linux IBus engine
+        run: make -C native/linux-ibus
+      - name: Package Linux IBus engine
+        run: bash native/linux-ibus/package.sh
       - uses: actions/upload-artifact@v4
         with:
           name: ovro-linux-ibus
