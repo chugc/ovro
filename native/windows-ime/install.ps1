@@ -47,6 +47,8 @@ if ($DictionaryPath) {
     $dictionary = (Resolve-Path -LiteralPath $customDictionary -ErrorAction Stop).Path
 } elseif (Test-Path -LiteralPath $artifactDictionary -PathType Leaf) {
     $dictionary = $artifactDictionary
+} elseif (Test-Path -LiteralPath (Join-Path $root 'bin\data\LekhoniCore.bgk') -PathType Leaf) {
+    $dictionary = Join-Path $root 'bin\data\LekhoniCore.bgk'
 } elseif (Test-Path -LiteralPath (Join-Path $root 'data\LekhoniCore.bgk') -PathType Leaf) {
     $dictionary = Join-Path $root 'data\LekhoniCore.bgk'
 } else {
@@ -71,7 +73,8 @@ Write-Host "Using dictionary: $dictionary"
 # is removed so the IME cannot keep using an outdated phrase list.
 $phrases = Join-Path $artifacts 'LekhoniPhrases.bgk'
 if (-not (Test-Path -LiteralPath $phrases -PathType Leaf)) {
-    foreach ($candidate in @((Join-Path $root 'data\LekhoniPhrases.bgk'),
+    foreach ($candidate in @((Join-Path $root 'bin\data\LekhoniPhrases.bgk'),
+                             (Join-Path $root 'data\LekhoniPhrases.bgk'),
                              (Join-Path $source32 'LekhoniPhrases.bgk'),
                              (Join-Path $artifacts 'Win32\Release\LekhoniPhrases.bgk'))) {
         if (Test-Path -LiteralPath $candidate -PathType Leaf) {
