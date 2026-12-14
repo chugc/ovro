@@ -51,6 +51,7 @@ import {
   OVRO_DICTIONARY,
 } from './lib/phonetic';
 import { useWordDictionary } from './lib/useWordDictionary';
+import { getNextWordSuggestions } from './lib/prediction';
 
 interface Note {
   id: string;
@@ -66,6 +67,7 @@ interface AppSettings {
   showKeyboard: boolean;
   banglaDigits: boolean;
   banglaFullStop: boolean;
+  smartPredictions: boolean;
 }
 
 interface WordRange {
@@ -89,6 +91,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   showKeyboard: true,
   banglaDigits: true,
   banglaFullStop: true,
+  smartPredictions: true,
 };
 
 function makeId() {
@@ -191,6 +194,10 @@ function App() {
     [settings.banglaDigits, settings.banglaFullStop],
   );
   const localSuggestions = useMemo(() => getSuggestions(activeWord?.raw ?? ''), [activeWord?.raw]);
+  const nextWordSuggestions = useMemo(
+    () => mode === 'bangla' && settings.smartPredictions ? getNextWordSuggestions(text, notes) : [],
+    [mode, notes, settings.smartPredictions, text],
+  );
   const suggestions = useMemo(() => {
     const raw = activeWord?.raw ?? '';
     if (!dictionarySuggestions.length) return localSuggestions;
@@ -476,6 +483,11 @@ function App() {
     setEditorCaret(nextCaret);
   };
 
+  const applyNextWordSuggestion = (word: string) => {
+    insertPlainText(`${word} `, true);
+    showToast(`Added “${word}”`);
+  };
+
   const applySuggestion = (suggestion: { text: string; roman: string }) => {
     if (!activeWord) return;
     const next = text.slice(0, activeWord.start) + suggestion.text + text.slice(activeWord.end);
@@ -734,6 +746,11 @@ function App() {
                     applySuggestion(suggestions[0]);
                     return;
                   }
+                  if (event.key === 'Tab' && mode === 'bangla' && !activeWord && nextWordSuggestions.length && event.currentTarget.selectionStart === text.length) {
+                    event.preventDefault();
+                    applyNextWordSuggestion(nextWordSuggestions[0]);
+                    return;
+                  }
                   flashKey(event.key);
                   if (event.key === 'Shift') setShift(true);
                   if (event.getModifierState) setCapsLock(event.getModifierState('CapsLock'));
@@ -764,8 +781,8 @@ function App() {
 
             <div className="suggestion-bar">
               <div className="suggestion-label">
-                {activeWord ? <WandSparkles size={15} /> : <Zap size={15} />}
-                <span>{activeWord ? 'Suggestions' : 'Quick words'}</span>
+                {activeWord || nextWordSuggestions.length ? <WandSparkles size={15} /> : <Zap size={15} />}
+                <span>{activeWord ? 'Suggestions' : nextWordSuggestions.length ? 'Next words' : 'Quick words'}</span>
               </div>
               <div className="suggestion-list">
                 {activeWord ? (
@@ -774,6 +791,12 @@ function App() {
                       <span>{suggestion.text}</span><small>{suggestion.roman}</small>
                     </button>
                   )) : <span className="no-suggestions">Keep typing — we’re listening</span>
+                ) : nextWordSuggestions.length ? (
+                  nextWordSuggestions.map((word, index) => (
+                    <button key={word} className={`suggestion-chip ${index === 0 ? 'primary' : ''}`} onClick={() => applyNextWordSuggestion(word)} title="Add this predicted next word">
+                      <span>{word}</span><small>পরের শব্দ</small>
+                    </button>
+                  ))
                 ) : (
                   QUICK_PHRASES.slice(0, 4).map((phrase) => (
                     <button key={phrase.roman} className="suggestion-chip" onClick={() => insertPhrase(phrase.roman)}>
@@ -783,7 +806,7 @@ function App() {
                 )}
               </div>
               {dictionaryStatus === 'ready' && <button className="dictionary-inline-badge" onClick={() => setView('dictionary')} title="Open the complete Bangla word library"><BookA size={12} /> {Math.round(wordCount / 1000)}K words</button>}
-              {activeWord && <span className="suggestion-shortcut">Tab <ChevronRight size={12} /></span>}
+              {(activeWord || nextWordSuggestions.length > 0) && <span className="suggestion-shortcut">Tab <ChevronRight size={12} /></span>}
             </div>
 
             <div className="editor-footer">
@@ -1024,6 +1047,7 @@ function App() {
             <h3>Typing</h3>
             <div className="setting-row"><div><strong>Bangla digits</strong><span>Write 123 as ১২৩</span></div><Toggle label="Bangla digits" checked={settings.banglaDigits} onChange={(checked) => updateSettings({ banglaDigits: checked })} /></div>
             <div className="setting-row"><div><strong>Bangla full stop</strong><span>Turn a sentence-ending period into dari (।)</span></div><Toggle label="Bangla full stop" checked={settings.banglaFullStop} onChange={(checked) => updateSettings({ banglaFullStop: checked })} /></div>
+            <div className="setting-row"><div><strong>Smart next-word suggestions</strong><span>Predict likely words offline from context and your saved notes</span></div><Toggle label="Smart next-word suggestions" checked={settings.smartPredictions} onChange={(checked) => updateSettings({ smartPredictions: checked })} /></div>
             <div className="setting-row"><div><strong>On-screen keyboard</strong><span>Keep the phonetic keys below your editor</span></div><Toggle label="On-screen keyboard" checked={settings.showKeyboard} onChange={(checked) => updateSettings({ showKeyboard: checked })} /></div>
           </div>
           <div className="settings-section">

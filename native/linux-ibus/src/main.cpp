@@ -1,5 +1,6 @@
 #include <ibus.h>
 
+#include "lekhoni/AvroLayoutEngine.h"
 #include "lekhoni/DirectBanglaLayout.h"
 #include "lekhoni/InputEngine.h"
 #include "lekhoni/Utf.h"
@@ -48,14 +49,19 @@ void ensureEngineLoaded() {
     if (g_initialized) return;
     g_initialized = true;
 
-    const char* dirs[] = {"/usr/share/ovro-ibus/", "./data/", "./"};
+    const char* dirs[] = {"/usr/share/ovro-ibus/", "/usr/share/ovro/data/", "./data/", "./"};
     for (const char* dir : dirs) {
-        const std::string core = readFile(std::string(dir) + "LekhoniCore.bgk");
-        if (!core.empty() && g_engine.loadDictionary(core)) {
-            const std::string phrases = readFile(std::string(dir) + "LekhoniPhrases.bgk");
-            if (!phrases.empty()) g_engine.loadPhrases(phrases);
-            break;
-        }
+        const std::string base(dir);
+        const std::string core = readFile(base + "LekhoniCore.bgk");
+        if (core.empty() || !g_engine.loadDictionary(core)) continue;
+
+        const std::string phrases = readFile(base + "LekhoniPhrases.bgk");
+        if (!phrases.empty()) g_engine.loadPhrases(phrases);
+        const std::string trigrams = readFile(base + "LekhoniTrigrams.dat");
+        if (!trigrams.empty()) g_engine.loadTrigrams(trigrams);
+        const std::string layout = readFile(base + "AvroLayout.dat");
+        if (!layout.empty()) lekho::bn::setSharedAvroLayout(layout);
+        break;
     }
 }
 
@@ -207,6 +213,15 @@ void ovroEngineReset(IBusEngine* engine) {
     ibus_engine_hide_lookup_table(engine);
 }
 
+void ovroEngineFocusOut(IBusEngine* engine) {
+    // Context belongs to the focused text field. Never let the previous
+    // application's word chain influence suggestions in the next one.
+    g_engine.reset();
+    g_engine.clearContext();
+    ibus_engine_hide_preedit_text(engine);
+    ibus_engine_hide_lookup_table(engine);
+}
+
 G_DEFINE_TYPE(OvroEngine, ovro_engine, IBUS_TYPE_ENGINE)
 
 void ovro_engine_init(OvroEngine* self) {
@@ -222,6 +237,7 @@ void ovro_engine_class_init(OvroEngineClass* klass) {
     IBusEngineClass* engineClass = IBUS_ENGINE_CLASS(klass);
     engineClass->process_key_event = ovroProcessKeyEvent;
     engineClass->reset = ovroEngineReset;
+    engineClass->focus_out = ovroEngineFocusOut;
 }
 
 void onBusDisconnected(IBusBus* bus, gpointer userData) {

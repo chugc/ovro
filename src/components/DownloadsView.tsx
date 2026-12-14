@@ -9,35 +9,58 @@ interface DownloadItem {
   recommended?: boolean;
 }
 
+const LATEST = 'https://github.com/chugc/ovro/releases/latest/download';
+
 const DOWNLOADS: DownloadItem[] = [
+  {
+    name: 'Ovro Desktop (Windows x64)',
+    platform: 'Windows 10 / 11 (64-bit)',
+    size: 'Installer',
+    description: 'The Ovro writing app for notes, practice, dictionary, and offline Bangla typing.',
+    url: `${LATEST}/Ovro-Setup-Windows-x64.exe`,
+  },
   {
     name: 'Ovro Anywhere (Windows x64 Installer)',
     platform: 'Windows 10 / 11 (64-bit)',
-    size: '4.78 MB',
-    description: 'System-wide Bangla keyboard with F12 mode switching (Ovro Phonetic, Direct Bangla, English).',
-    url: 'https://github.com/chugc/ovro/releases/download/v1.2.18/Ovro-Anywhere-Setup-1.2.18-Windows-x64.exe',
+    size: 'Compact',
+    description: 'System-wide Bangla keyboard for compatible focused apps; F12 switches Ovro Phonetic, Direct Bangla, and English.',
+    url: `${LATEST}/Ovro-Anywhere-Setup-Windows-x64.exe`,
     recommended: true,
   },
   {
-    name: 'Ovro Anywhere (Windows x86 + x64 ZIP)',
+    name: 'Ovro Anywhere (Windows ZIP)',
     platform: 'Windows 32-bit & 64-bit',
-    size: '9.04 MB',
-    description: 'Portable ZIP archive with install.ps1 and both 32-bit and 64-bit IME builds.',
-    url: 'https://github.com/chugc/ovro/releases/download/v1.2.18/Ovro-Anywhere-1.2.18-Windows-x86-x64.zip',
+    size: 'Full package',
+    description: 'ZIP with install scripts, both IME architectures, source data, and license notices.',
+    url: `${LATEST}/Ovro-Anywhere-Windows-x86-x64.zip`,
   },
   {
-    name: 'Ovro Anywhere for Linux (IBus DEB)',
+    name: 'Ovro Desktop (Linux AppImage)',
+    platform: 'Linux x64',
+    size: 'AppImage',
+    description: 'The Ovro writing app; download, make executable, and run.',
+    url: `${LATEST}/Ovro-Linux-x64.AppImage`,
+  },
+  {
+    name: 'Ovro Desktop (Linux DEB)',
     platform: 'Ubuntu / Debian / Mint (amd64)',
-    size: '~5 MB',
-    description: 'Lightweight native system-wide Bangla keyboard (IBus) with F12 mode switching.',
-    url: 'https://github.com/chugc/ovro/releases/download/v1.2.18/ovro-ibus-1.2.18-linux-amd64.deb',
+    size: 'Package',
+    description: 'Install the Ovro writing app from your package manager.',
+    url: `${LATEST}/Ovro-Linux-amd64.deb`,
   },
   {
-    name: 'Ovro Anywhere for Linux (IBus Portable)',
-    platform: 'Fedora / Arch / Any Linux (x64 .tar.gz)',
-    size: '~5 MB',
-    description: 'Lightweight native IBus engine archive with Makefile and dictionaries.',
-    url: 'https://github.com/chugc/ovro/releases/download/v1.2.18/ovro-ibus-1.2.18-linux-x64.tar.gz',
+    name: 'Ovro Anywhere (Linux IBus DEB)',
+    platform: 'Ubuntu / Debian / Mint (amd64)',
+    size: 'System keyboard',
+    description: 'Native IBus input method for compatible apps. Select Ovro in your desktop input-source settings.',
+    url: `${LATEST}/Ovro-IBus-Linux-amd64.deb`,
+  },
+  {
+    name: 'Ovro Anywhere (Linux IBus archive)',
+    platform: 'Fedora / Arch / other Linux x64',
+    size: 'Portable',
+    description: 'IBus engine plus compact runtime data and installation notes.',
+    url: `${LATEST}/Ovro-IBus-Linux-x64.tar.gz`,
   },
 ];
 

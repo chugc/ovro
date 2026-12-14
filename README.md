@@ -11,26 +11,32 @@
 - **Local notes** with automatic saving, recent-note navigation, create, rename, and delete
 - **Copy and save** Bangla Unicode text as a UTF-8 `.txt` file
 - **Native Windows and Linux desktop shell** with application menus and Save As dialog
-- **Experimental Ovro Anywhere for Windows**: a compact native TSF phonetic IME for compatible apps, with candidates, autocorrect, and local selection learning
+- **Ovro Anywhere system keyboard**: compact native Windows TSF and Linux IBus input methods for compatible focused apps, with phonetic typing, candidates, autocorrect, and local selection learning
 - **Practice mode** and a searchable phonetic guide
 - **Light and dark themes**, adjustable editor text size, and optional soft key sounds
 - **Installable PWA** with offline assets and bundled fonts
 - **Responsive, accessible interface** with keyboard shortcuts and reduced-motion support
 - **Private by default**: no account, analytics, backend, or remote text storage
 
-> The main Ovro editor remains a copy-based writing app. The separate experimental **Ovro Anywhere** Windows companion adds operating-system-level TSF input. Linux native IME support is not yet included.
+> The web/Electron writing editor is still an app; **Ovro Anywhere** is the separate operating-system input method for typing in compatible focused apps. Install it once and select it as your Windows input method or Linux IBus source. Support depends on each app using the platform's input-method framework; keep another keyboard enabled while testing.
 
 ## Desktop apps
 
-Download the Windows installer, single-file Ovro Anywhere installer, Linux AppImage, Linux DEB, or compact Ovro Anywhere ZIP from the [Ovro 1.2.1 release](https://github.com/chugc/ovro/releases/tag/v1.2.1). These packages are not code-signed, so Windows SmartScreen may ask for confirmation before installation.
+Download the current Windows and Linux desktop installers and Ovro Anywhere system-keyboard packages from the [latest Ovro release](https://github.com/chugc/ovro/releases/latest). Stable asset names on the release page are used by the in-app Downloads screen. Windows binaries are not code-signed, so SmartScreen may ask for confirmation before installation.
 
 Ovro uses a secure Electron shell with context isolation, sandboxing, no renderer Node integration, validated asset IPC, and native text-file saving.
 
 ### Ovro Anywhere: native Windows typing (experimental)
 
-For the easiest installation on 64-bit Windows, run `Ovro-Anywhere-Setup-1.2.1-Windows-x64.exe` as administrator—no ZIP extraction is needed. Alternatively, extract `Ovro-Anywhere-1.2.1-Windows-x86-x64.zip` and run its setup (required for 32-bit Windows). Then select **Ovro Bangla Phonetic** with **Win+Space**. The native TSF companion can type into compatible Windows applications without copying from the editor. It includes Avro phonetics, dictionary candidates, autocorrect, and local selection learning, but omits the large trigram prediction corpus.
+For the easiest installation on 64-bit Windows, run the stable `Ovro-Anywhere-Setup-Windows-x64.exe` release asset as administrator—no ZIP extraction is needed. The standalone installer is the compact x64 option; the source-complete ZIP supports x86 and x64 Windows. Then select **Ovro Bangla Phonetic** with **Win+Space**. The native TSF input method works across compatible focused Windows applications without copying from the editor. It includes Avro-compatible phonetics, dictionary candidates, autocorrect, and local selection learning.
 
 This is an unsigned integration build. Native core, robustness, end-to-end, and TSF smoke tests run in CI, but the complete live-host matrix (Word, browsers, chat apps, and different Windows versions) still needs validation. Keep another keyboard enabled and test in a disposable document first. Read [`native/windows-ime/OVRO.md`](./native/windows-ime/OVRO.md) for installation, controls, privacy, limitations, and uninstall instructions. Upstream provenance is in [`native/windows-ime/UPSTREAM.md`](./native/windows-ime/UPSTREAM.md).
+
+### Ovro Anywhere: native Linux typing with IBus
+
+Install `Ovro-IBus-Linux-amd64.deb` on Ubuntu, Debian, or Mint (`sudo apt install ./Ovro-IBus-Linux-amd64.deb`), then add **Ovro Bangla** from your desktop's input-source settings and choose it when typing. The x64 tarball can be installed by extracting it at the filesystem root (`sudo tar -xzf Ovro-IBus-Linux-x64.tar.gz -C /`) and restarting IBus. The Linux engine uses the same compact runtime dictionary and Avro layout data as Windows.
+
+IBus supports system-wide typing in applications that integrate with IBus; some desktop environments or apps may need a sign-out/restart. F12 cycles Ovro Phonetic, Direct Bangla, and English. As on Windows, compatibility varies by host application and this integration still needs broad live-app testing.
 
 ### Run the desktop app
 
@@ -146,7 +152,8 @@ On the on-screen keyboard, double-click **Shift** or use **caps** to toggle Caps
 
 ```text
 electron/            Secure desktop main process and preload bridge
-native/windows-ime/  Ovro Anywhere TSF companion and pinned Lekhoni engine
+native/windows-ime/  Ovro Anywhere TSF companion and shared Lekhoni engine
+native/linux-ibus/   Ovro Anywhere IBus system input method
 src/
   assets/            Compressed 494,748-word collection and metadata
   components/        Keyboard, dictionary, logo, modal, and toggle components

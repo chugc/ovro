@@ -106,43 +106,31 @@ jobs:
             native/windows-ime/artifacts/Ovro-Anywhere-*.zip
             native/windows-ime/artifacts/Ovro-Anywhere-Setup-*.exe
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ovro-native-runtime-data
+          path: |
+            native/windows-ime/artifacts/LekhoniCore.bgk
+            native/windows-ime/artifacts/LekhoniPhrases.bgk
+            native/windows-ime/artifacts/avro-layout.dat
+            native/windows-ime/artifacts/LekhoniTrigrams.dat
+          if-no-files-found: error
 
   linux-ibus:
+    needs: windows-ime
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: ovro-native-runtime-data
+          path: native/linux-ibus/runtime-data
       - name: Install build dependencies
         run: sudo apt-get update && sudo apt-get install -y build-essential pkg-config libibus-1.0-dev libglib2.0-dev
-      - name: Build and package Linux IBus engine
-        run: |
-          VER=$(node -p "require('./package.json').version")
-          make -C native/linux-ibus
-          mkdir -p native/linux-ibus/artifacts
-          # Package .deb
-          PKG_DIR="native/linux-ibus/pkg-deb"
-          mkdir -p "$PKG_DIR/DEBIAN" "$PKG_DIR/usr/lib/ibus" "$PKG_DIR/usr/share/ibus/component" "$PKG_DIR/usr/share/ovro/data"
-          cp native/linux-ibus/ibus-engine-ovro "$PKG_DIR/usr/lib/ibus/"
-          cp native/linux-ibus/ovro.xml "$PKG_DIR/usr/share/ibus/component/"
-          cp -r native/windows-ime/data/* "$PKG_DIR/usr/share/ovro/data/"
-          cat > "$PKG_DIR/DEBIAN/control" <<EOF
-          Package: ovro-ibus
-          Version: ${VER}
-          Section: utils
-          Priority: optional
-          Architecture: amd64
-          Depends: ibus, libibus-1.0-5, libglib2.0-0
-          Maintainer: Ovro <chugc@users.noreply.github.com>
-          Description: Ovro Phonetic & Direct Bangla system-wide keyboard for Linux (IBus)
-          EOF
-          dpkg-deb --build "$PKG_DIR" "native/linux-ibus/artifacts/ovro-ibus-${VER}-linux-amd64.deb"
-          # Package .tar.gz
-          TAR_DIR="native/linux-ibus/ovro-ibus-${VER}-linux-x64"
-          mkdir -p "$TAR_DIR/data"
-          cp native/linux-ibus/ibus-engine-ovro "$TAR_DIR/"
-          cp native/linux-ibus/ovro.xml "$TAR_DIR/"
-          cp native/linux-ibus/Makefile "$TAR_DIR/"
-          cp -r native/windows-ime/data/* "$TAR_DIR/data/"
-          tar -czf "native/linux-ibus/artifacts/ovro-ibus-${VER}-linux-x64.tar.gz" -C native/linux-ibus "ovro-ibus-${VER}-linux-x64"
+      - name: Build Linux IBus engine
+        run: make -C native/linux-ibus
+      - name: Package Linux IBus engine
+        run: bash native/linux-ibus/package.sh
       - uses: actions/upload-artifact@v4
         with:
           name: ovro-linux-ibus
@@ -173,6 +161,20 @@ jobs:
                 --title "Ovro ${GITHUB_REF_NAME#v}" \
                 --generate-notes
             fi
+            # Stable asset names keep the website download links current across releases.
+            copy_one() {
+              local pattern="$1" target="$2" source
+              source=$(find downloaded -type f -path "$pattern" -print -quit)
+              test -n "$source" || { echo "No release asset matches $pattern" >&2; exit 1; }
+              cp "$source" "downloaded/$target"
+            }
+            copy_one 'downloaded/ovro-windows/*.exe' 'Ovro-Setup-Windows-x64.exe'
+            copy_one 'downloaded/ovro-linux/*.AppImage' 'Ovro-Linux-x64.AppImage'
+            copy_one 'downloaded/ovro-linux/*.deb' 'Ovro-Linux-amd64.deb'
+            copy_one 'downloaded/ovro-windows-ime/*Setup*.exe' 'Ovro-Anywhere-Setup-Windows-x64.exe'
+            copy_one 'downloaded/ovro-windows-ime/*x86-x64.zip' 'Ovro-Anywhere-Windows-x86-x64.zip'
+            copy_one 'downloaded/ovro-linux-ibus/*.deb' 'Ovro-IBus-Linux-amd64.deb'
+            copy_one 'downloaded/ovro-linux-ibus/*.tar.gz' 'Ovro-IBus-Linux-x64.tar.gz'
             gh release upload "$GITHUB_REF_NAME" \
               downloaded/ovro-windows/*.exe \
               downloaded/ovro-windows-ime/*.zip \
@@ -183,6 +185,13 @@ jobs:
               downloaded/ovro-linux/*.tar.gz \
               downloaded/ovro-linux-ibus/*.deb \
               downloaded/ovro-linux-ibus/*.tar.gz \
+              downloaded/Ovro-Setup-Windows-x64.exe \
+              downloaded/Ovro-Linux-x64.AppImage \
+              downloaded/Ovro-Linux-amd64.deb \
+              downloaded/Ovro-Anywhere-Setup-Windows-x64.exe \
+              downloaded/Ovro-Anywhere-Windows-x86-x64.zip \
+              downloaded/Ovro-IBus-Linux-amd64.deb \
+              downloaded/Ovro-IBus-Linux-x64.tar.gz \
               --clobber
           } 2>&1 | tee desktop-release.log
       - name: Report release failure
