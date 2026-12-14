@@ -6,9 +6,9 @@ A compact, offline **native TSF Bangla phonetic companion** for Ovro, built from
 
 ## Install
 
-**Recommended on 64-bit Windows:** download and run `Ovro-Anywhere-Setup-1.2.1-Windows-x64.exe` and approve the administrator prompt. No ZIP extraction is needed; the single file includes both application architectures, documentation, licenses, and source-form data.
+**Recommended on 64-bit Windows:** download and run `Ovro-Anywhere-Setup-Windows-x64.exe` from the latest release and approve the administrator prompt. No ZIP extraction is needed.
 
-**ZIP alternative:** extract the entire ZIP, then run its `Ovro-Anywhere-Setup.exe`. Do not run that setup without its adjacent `bin` directories and license/source files. This route is required for 32-bit Windows; the package also includes `install.ps1` and `uninstall.ps1` for scripted installation.
+**ZIP alternative:** download `Ovro-Anywhere-Windows-x86-x64.zip`, extract it, then run `Ovro-Anywhere-Setup.exe`. Do not run that setup without its adjacent `bin` directories and license/source files. This route is required for 32-bit Windows; the package also includes `install.ps1` and `uninstall.ps1` for scripted installation.
 
 After installation, press **Win+Space** and choose **Ovro Bangla Phonetic**. If it is not visible immediately, sign out of Windows and sign in again. Both x64 and x86 applications are supported on 64-bit Windows.
 

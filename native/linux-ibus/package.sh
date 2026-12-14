@@ -23,7 +23,8 @@ package_data() {
     "$dest/usr/share/doc/ovro-ibus/source"
 
   install -m 755 native/linux-ibus/ibus-engine-ovro "$dest/usr/lib/ibus/ibus-engine-ovro"
-  install -m 644 native/linux-ibus/ovro.xml "$dest/usr/share/ibus/component/ovro.xml"
+  sed "s#<version>[^<]*</version>#<version>${VER}</version>#" native/linux-ibus/ovro.xml \
+    > "$dest/usr/share/ibus/component/ovro.xml"
   install -m 644 "$RUNTIME/LekhoniCore.bgk" "$dest/usr/share/ovro-ibus/LekhoniCore.bgk"
   install -m 644 "$RUNTIME/LekhoniPhrases.bgk" "$dest/usr/share/ovro-ibus/LekhoniPhrases.bgk"
   install -m 644 "$RUNTIME/avro-layout.dat" "$dest/usr/share/ovro-ibus/AvroLayout.dat"

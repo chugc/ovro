@@ -36,7 +36,8 @@ See data/README.md.
 }
 $root = $PSScriptRoot
 $artifacts = Join-Path $root 'artifacts'
-$package = Join-Path $artifacts 'Ovro-Anywhere-1.2.18-Windows-x86-x64'
+$version = (Get-Content (Join-Path $root '..\..\package.json') -Raw | ConvertFrom-Json).version
+$package = Join-Path $artifacts "Ovro-Anywhere-$version-Windows-x86-x64"
 $archive = "$package.zip"
 
 # Always rebuild so a package cannot silently contain stale binaries.
