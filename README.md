@@ -57,7 +57,7 @@ Run on Windows, or use the included GitHub Actions workflow:
 npm run dist:win
 ```
 
-Output: `release/Ovro-Setup-1.2.1-Windows-x64.exe`
+Output: `release/Ovro-Setup-<version>-Windows-x64.exe` (for the version in `package.json`).
 
 The NSIS installer supports a desktop shortcut, Start Menu shortcut, and an optional custom installation directory.
 
