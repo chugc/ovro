@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
+trap 'status=$?; printf "Linux IBus package failed at command: %s (exit %s)\\n" "$BASH_COMMAND" "$status" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; echo "::error title=Linux IBus package failed::$BASH_COMMAND (exit $status)"; exit "$status"' ERR
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
